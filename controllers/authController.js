@@ -1,3 +1,4 @@
+```javascript
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -89,33 +90,51 @@ exports.login = async (req, res) => {
 
         const normalizedEmail = email.trim().toLowerCase();
 
+        // Find user
         const user = await User.findOne({
             email: normalizedEmail
         });
 
+        // TEMPORARY DIAGNOSTIC LOG
+        console.log("LOGIN DIAGNOSTIC:", {
+            userFound: !!user,
+            isActive: user ? user.isActive : null,
+            role: user ? user.role : null
+        });
+
         if (!user || !user.isActive) {
+            console.log("LOGIN FAILED: User not found or inactive");
+
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or password"
             });
         }
 
+        // Verify password
         const isMatch = await bcrypt.compare(
             password,
             user.password
         );
 
+        // TEMPORARY DIAGNOSTIC LOG
+        console.log("PASSWORD MATCH:", isMatch);
+
         if (!isMatch) {
+            console.log("LOGIN FAILED: Password does not match");
+
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or password"
             });
         }
 
+        // Verify JWT configuration
         if (!process.env.JWT_SECRET) {
             throw new Error("JWT_SECRET is not configured");
         }
 
+        // Generate login token
         const token = jwt.sign(
             {
                 id: user._id,
@@ -126,6 +145,10 @@ exports.login = async (req, res) => {
                 expiresIn: "1d"
             }
         );
+
+        console.log("LOGIN SUCCESS:", {
+            role: user.role
+        });
 
         return res.status(200).json({
             success: true,
@@ -148,3 +171,4 @@ exports.login = async (req, res) => {
         });
     }
 };
+```
