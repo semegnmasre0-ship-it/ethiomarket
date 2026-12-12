@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | EthioMarket</title>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f5;
+            color: #26382d;
+            padding: 25px 15px;
+        }
+
+        .container { max-width: 950px; margin: auto; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 { color: #087443; }
+
+        .back {
+            color: #087443;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .order {
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .order h3 { color: #087443; }
+
+        .details p { margin: 9px 0; }
+
+        .status {
+            display: inline-block;
+            background: #e5f5e9;
+            color: #087443;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .total {
+            font-size: 19px;
+            font-weight: bold;
+            color: #087443;
+            margin-top: 15px;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .empty a {
+            display: inline-block;
+            margin-top: 15px;
+            color: #087443;
+        }
+
+        #message { margin: 20px 0; }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>My Orders</h1>
+        <a class="back" href="/dashboard.html">← Dashboard</a>
+    </header>
+
+    <p id="message">Loading your orders...</p>
+    <div id="ordersContainer"></div>
+
+</div>
+
+<script>
+    const API = "http://localhost:5001/api";
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        window.location.href = "/auth.html";
+    }
+
+    async function loadOrders() {
+        const container = document.getElementById("ordersContainer");
+        const message = document.getElementById("message");
+
+        try {
+            const response = await fetch(`${API}/orders/my-orders`, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Could not load orders.");
+            }
+
+            message.textContent = "";
+
+            if (!data.orders || data.orders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty">
+                        <h2>No orders yet</h2>
+                        <p>Your orders will appear here after checkout.</p>
+                        <a href="/">Start Shopping</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = data.orders.map(order => {
+                const date = new Date(order.createdAt).toLocaleString();
+
+                const products = order.items.map(item => `
+                    <p>
+                        ${escapeHTML(item.name)}
+                        × ${item.quantity}
+                        — ${(item.price * item.quantity).toLocaleString()} ETB
+                    </p>
+                `).join("");
+
+                return `
+                    <div class="order">
+                        <div class="order-top">
+                            <h3>Order #${order._id.slice(-8)}</h3>
+                            <span class="status">${escapeHTML(order.orderStatus)}</span>
+                        </div>
+
+                        <div class="details">
+                            <p><strong>Date:</strong> ${date}</p>
+                            <p><strong>Phone:</strong> ${escapeHTML(order.phone)}</p>
+                            <p><strong>Delivery:</strong> ${escapeHTML(order.shippingAddress)}</p>
+                            <p><strong>Payment method:</strong> ${escapeHTML(order.paymentMethod)}</p>
+                            <p><strong>Payment status:</strong> ${escapeHTML(order.paymentStatus)}</p>
+                            <hr style="margin: 15px 0;">
+                            <strong>Products:</strong>
+                            ${products}
+                        </div>
+
+                        <p class="total">
+                            Total: ${Number(order.totalPrice).toLocaleString()} ETB
+                        </p>
+                    </div>
+                `;
+            }).join("");
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.style.color = "red";
+        }
+    }
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    loadOrders();
+</script>
+
+</body>
+</html>

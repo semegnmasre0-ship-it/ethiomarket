@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | EthioMarket</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7f6;
+            color: #222;
+        }
+
+        header {
+            background: #087443;
+            color: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 45px auto;
+            padding: 20px;
+        }
+
+        .product {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 40px;
+            box-shadow: 0 3px 15px #00000010;
+        }
+
+        .image-container {
+            width: 100%;
+            min-height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8faf8;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 450px;
+            object-fit: contain;
+            display: block;
+            padding: 12px;
+        }
+
+        .details {
+            padding: 15px 5px;
+        }
+
+        .details h1 {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .price {
+            color: #087443;
+            font-size: 29px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .description {
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        .stock {
+            margin-bottom: 20px;
+            color: #087443;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100px;
+            padding: 12px;
+            margin: 10px 0 20px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #087443;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        button:hover {
+            background: #055b34;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #087443;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                margin: 20px auto;
+                padding: 12px;
+            }
+
+            .product {
+                grid-template-columns: 1fr;
+                padding: 15px;
+                gap: 15px;
+            }
+
+            .image-container {
+                min-height: 300px;
+            }
+
+            .product-image {
+                height: 320px;
+            }
+
+            .details h1 {
+                font-size: 26px;
+            }
+
+            header {
+                padding: 16px;
+            }
+
+            header a {
+                margin-left: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>EthioMarket</h2>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/cart.html">My Cart</a>
+        <a href="/orders.html">My Orders</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <a href="/" class="back-link">
+        &larr; Back to Products
+    </a>
+
+    <div id="productContainer">
+        Loading product details...
+    </div>
+
+</div>
+
+<script>
+    const API = "/api";
+
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get("id");
+
+    const token = localStorage.getItem("token");
+
+    // SAFE HTML
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    // PRODUCT IMAGE
+    function getProductImage(product) {
+        if (
+            typeof product.image === "string" &&
+            product.image.trim() !== ""
+        ) {
+            return product.image.trim();
+        }
+
+        return "/images/images.jpg";
+    }
+
+    // LOAD PRODUCT DETAILS
+    async function loadProduct() {
+        const container = document.getElementById("productContainer");
+
+        if (!productId) {
+            container.innerHTML = "<h2>Product ID is missing.</h2>";
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `${API}/products/${encodeURIComponent(productId)}`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.product) {
+                throw new Error(data.message || "Product not found.");
+            }
+
+            const product = data.product;
+
+            const price = Number(product.price);
+            const formattedPrice = Number.isFinite(price)
+                ? price.toLocaleString()
+                : "Contact us";
+
+            const stock = Number(product.stock) || 0;
+
+            container.innerHTML = `
+                <div class="product">
+
+                    <div class="image-container">
+                        <img
+                            id="productImage"
+                            class="product-image"
+                            src="${escapeHTML(getProductImage(product))}"
+                            alt="${escapeHTML(product.name || "Product image")}"
+                        >
+                    </div>
+
+                    <div class="details">
+
+                        <h1>${escapeHTML(product.name || "Unnamed product")}</h1>
+
+                        <p class="price">
+                            ${formattedPrice} ETB
+                        </p>
+
+                        <p class="description">
+                            ${escapeHTML(product.description || "No description available.")}
+                        </p>
+
+                        <p class="stock">
+                            Available stock: ${stock}
+                        </p>
+
+                        <label for="quantity">Quantity:</label><br>
+
+                        <input
+                            type="number"
+                            id="quantity"
+                            value="1"
+                            min="1"
+                            max="${stock}"
+                            ${stock < 1 ? "disabled" : ""}
+                        >
+
+                        <button
+                            id="addCartButton"
+                            ${stock < 1 ? "disabled" : ""}
+                        >
+                            ${stock < 1 ? "Out of Stock" : "Add to Cart"}
+                        </button>
+
+                        <p id="message"></p>
+
+                    </div>
+                </div>
+            `;
+
+            // IMAGE ERROR HANDLING
+            const productImage = document.getElementById("productImage");
+
+            productImage.onerror = function() {
+                if (this.dataset.fallback === "used") {
+                    this.style.display = "none";
+                    return;
+                }
+
+                this.dataset.fallback = "used";
+                this.src = "/images/images.jpg";
+            };
+
+            // ADD TO CART BUTTON
+            if (stock > 0) {
+                document.getElementById("addCartButton")
+                    .addEventListener("click", () => {
+                        addToCart(product._id, stock);
+                    });
+            }
+
+        } catch (error) {
+            container.innerHTML =
+                `<h2>${escapeHTML(error.message)}</h2>`;
+        }
+    }
+
+    // ADD PRODUCT TO CART
+    async function addToCart(id, stock) {
+        const message = document.getElementById("message");
+
+        const quantityInput = document.getElementById("quantity");
+        const quantity = Number(quantityInput.value);
+
+        if (!token) {
+            message.style.color = "red";
+            message.textContent =
+                "Please login before adding products to your cart.";
+            return;
+        }
+
+        if (
+            !Number.isInteger(quantity) ||
+            quantity < 1 ||
+            quantity > stock
+        ) {
+            message.style.color = "red";
+            message.textContent = "Please enter a valid quantity.";
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API}/cart/add`, {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+
+                body: JSON.stringify({
+                    productId: id,
+                    quantity: quantity
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Could not add product.");
+            }
+
+            message.style.color = "green";
+            message.textContent =
+                "Product added to cart successfully!";
+
+        } catch (error) {
+            message.style.color = "red";
+            message.textContent = error.message;
+        }
+    }
+
+    // START
+    loadProduct();
+</script>
+
+</body>
+</html>

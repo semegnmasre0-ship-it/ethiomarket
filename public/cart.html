@@ -1,0 +1,519 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shopping Cart | EthioMarket</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f5;
+            color: #26382d;
+        }
+
+        header {
+            background: #087443;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            font-size: 27px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            margin-left: 15px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            margin-bottom: 25px;
+            color: #087443;
+        }
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .cart-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .product-info h3 {
+            margin-bottom: 8px;
+            color: #087443;
+        }
+
+        .product-info p {
+            color: #666;
+            margin: 7px 0;
+        }
+
+        .item-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .quantity {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quantity input {
+            width: 65px;
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            padding: 10px 14px;
+            font-weight: bold;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .update-btn {
+            background: #087443;
+            color: white;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .summary {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            height: fit-content;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .summary h2 {
+            margin-bottom: 20px;
+            color: #087443;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .total {
+            font-size: 21px;
+            font-weight: bold;
+            color: #087443;
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: #087443;
+            color: white;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+
+        .checkout-btn:hover,
+        .update-btn:hover {
+            background: #065b35;
+        }
+
+        .empty {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .empty a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #087443;
+        }
+
+        #message {
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 750px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .item-actions {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>EthioMarket</h1>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/orders.html">My Orders</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h1 class="page-title">My Shopping Cart</h1>
+
+    <p id="message"></p>
+
+    <div class="cart-layout">
+
+        <div class="cart-items" id="cartItems">
+            Loading your cart...
+        </div>
+
+        <div class="summary" id="summary">
+
+            <h2>Order Summary</h2>
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="subtotal">0 ETB</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Delivery</span>
+                <span>Calculated later</span>
+            </div>
+
+            <div class="summary-row total">
+                <span>Total</span>
+                <span id="total">0 ETB</span>
+            </div>
+
+            <button
+                class="checkout-btn"
+                id="checkoutButton"
+                onclick="checkout()"
+                disabled>
+                Proceed to Checkout
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const API = "http://localhost:5001/api";
+
+    const token = localStorage.getItem("token");
+
+    const cartItems = document.getElementById("cartItems");
+    const message = document.getElementById("message");
+    const checkoutButton = document.getElementById("checkoutButton");
+
+    // Check login
+    if (!token) {
+        window.location.href = "/auth.html";
+    }
+
+    // Display messages
+    function showMessage(text, color = "red") {
+        message.textContent = text;
+        message.style.color = color;
+    }
+
+    // Format ETB
+    function formatPrice(price) {
+        return Number(price || 0).toLocaleString() + " ETB";
+    }
+
+    // Escape HTML
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    // Load shopping cart
+    async function loadCart() {
+        cartItems.innerHTML = "Loading your cart...";
+        checkoutButton.disabled = true;
+
+        try {
+            const response = await fetch(`${API}/cart`, {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to load cart.");
+            }
+
+            // Supports both response formats
+            const cart = data.cart || data;
+            const items = cart.items || [];
+
+            if (items.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="empty">
+                        <h2>Your cart is empty</h2>
+                        <p>Add products to your shopping cart.</p>
+                        <a href="/">Start Shopping</a>
+                    </div>
+                `;
+
+                document.getElementById("subtotal").textContent = "0 ETB";
+                document.getElementById("total").textContent = "0 ETB";
+
+                checkoutButton.disabled = true;
+
+                return;
+            }
+
+            checkoutButton.disabled = false;
+
+            cartItems.innerHTML = items.map(item => {
+
+                const product = item.product;
+
+                const name = product?.name || "Unavailable product";
+                const price = Number(product?.price || 0);
+                const quantity = Number(item.quantity || 1);
+                const stock = Number(product?.stock || 0);
+                const subtotal = price * quantity;
+
+                return `
+                    <div class="cart-item">
+
+                        <div class="product-info">
+
+                            <h3>${escapeHTML(name)}</h3>
+
+                            <p>Price: ${formatPrice(price)}</p>
+
+                            <p>Quantity: ${quantity}</p>
+
+                            <p>
+                                Subtotal: ${formatPrice(subtotal)}
+                            </p>
+
+                        </div>
+
+                        <div class="item-actions">
+
+                            <div class="quantity">
+
+                                <input
+                                    type="number"
+                                    id="qty-${item._id}"
+                                    value="${quantity}"
+                                    min="1"
+                                    max="${stock}"
+                                >
+
+                                <button
+                                    class="update-btn"
+                                    onclick="updateQuantity('${item._id}', ${stock})">
+                                    Update
+                                </button>
+
+                            </div>
+
+                            <button
+                                class="remove-btn"
+                                onclick="removeItem('${item._id}')">
+                                Remove
+                            </button>
+
+                        </div>
+
+                    </div>
+                `;
+
+            }).join("");
+
+            const total = Number(cart.totalPrice || 0);
+
+            document.getElementById("subtotal").textContent =
+                formatPrice(total);
+
+            document.getElementById("total").textContent =
+                formatPrice(total);
+
+        } catch (error) {
+
+            cartItems.innerHTML = `
+                <div class="empty">
+                    <h2>Unable to load your cart</h2>
+                    <p>${escapeHTML(error.message)}</p>
+                    <button class="update-btn" onclick="loadCart()">
+                        Try Again
+                    </button>
+                </div>
+            `;
+
+            showMessage(error.message);
+        }
+    }
+
+    // Update product quantity
+    async function updateQuantity(itemId, stock) {
+
+        const input = document.getElementById(`qty-${itemId}`);
+        const quantity = Number(input.value);
+
+        if (
+            !Number.isInteger(quantity) ||
+            quantity < 1 ||
+            quantity > stock
+        ) {
+            showMessage("Enter a valid quantity within available stock.");
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                `${API}/cart/update/${itemId}`,
+                {
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+
+                    body: JSON.stringify({ quantity })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Update failed.");
+            }
+
+            showMessage("Cart updated successfully!", "green");
+
+            await loadCart();
+
+        } catch (error) {
+            showMessage(error.message);
+        }
+    }
+
+    // Remove product
+    async function removeItem(itemId) {
+
+        if (!confirm("Are you sure you want to remove this product?")) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                `${API}/cart/remove/${itemId}`,
+                {
+                    method: "DELETE",
+
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Remove failed.");
+            }
+
+            showMessage("Product removed successfully!", "green");
+
+            await loadCart();
+
+        } catch (error) {
+            showMessage(error.message);
+        }
+    }
+
+    // Checkout
+    function checkout() {
+        window.location.href = "/checkout.html";
+    }
+
+    // Start
+    loadCart();
+
+</script>
+
+</body>
+</html>

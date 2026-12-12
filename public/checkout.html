@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | EthioMarket</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f5;
+            color: #24352b;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #087443;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .summary {
+            background: #f1f8f3;
+            padding: 18px;
+            border-radius: 8px;
+            margin: 25px 0;
+        }
+
+        .summary h3 {
+            margin-bottom: 12px;
+        }
+
+        .total {
+            font-size: 21px;
+            color: #087443;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #087443;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #065b35;
+        }
+
+        #message {
+            margin-top: 18px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #087443;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Complete Your Order</h1>
+    <p class="subtitle">Enter your delivery and payment details.</p>
+
+    <div class="summary">
+        <h3>Order Summary</h3>
+        <p id="cartItems">Loading your cart...</p>
+        <p class="total" id="totalPrice">Total: 0 ETB</p>
+    </div>
+
+    <form id="checkoutForm">
+
+        <label for="shippingAddress">Delivery Address</label>
+        <textarea
+            id="shippingAddress"
+            placeholder="Enter your full delivery address"
+            required></textarea>
+
+        <label for="phone">Phone Number</label>
+        <input
+            type="tel"
+            id="phone"
+            placeholder="Enter your phone number"
+            required>
+
+        <label for="paymentMethod">Payment Method</label>
+        <select id="paymentMethod" required>
+            <option value="cash_on_delivery">Cash on Delivery</option>
+            <option value="telebirr">Telebirr</option>
+            <option value="bank_transfer">Bank Transfer</option>
+        </select>
+
+        <button type="submit" id="orderButton">
+            Place Order
+        </button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <a href="/cart.html" class="back">← Back to Cart</a>
+
+</div>
+
+<script>
+    const API = "http://localhost:5001/api";
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        window.location.href = "/auth.html";
+    }
+
+    async function loadCart() {
+        try {
+            const response = await fetch(`${API}/cart`, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Could not load cart.");
+            }
+
+            const items = data.cart.items || [];
+
+            if (items.length === 0) {
+                document.getElementById("cartItems").textContent =
+                    "Your cart is empty.";
+                document.getElementById("totalPrice").textContent =
+                    "Total: 0 ETB";
+                document.getElementById("orderButton").disabled = true;
+                return;
+            }
+
+            document.getElementById("cartItems").innerHTML =
+                items.map(item => {
+                    const name = item.product?.name || "Unavailable product";
+                    return `<p>${name} × ${item.quantity}</p>`;
+                }).join("");
+
+            document.getElementById("totalPrice").textContent =
+                "Total: " + Number(data.cart.totalPrice).toLocaleString() + " ETB";
+
+        } catch (error) {
+            document.getElementById("cartItems").textContent = error.message;
+        }
+    }
+
+    document.getElementById("checkoutForm").addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const button = document.getElementById("orderButton");
+        const message = document.getElementById("message");
+
+        button.disabled = true;
+        button.textContent = "Placing order...";
+        message.textContent = "";
+
+        const orderData = {
+            shippingAddress: document.getElementById("shippingAddress").value,
+            phone: document.getElementById("phone").value,
+            paymentMethod: document.getElementById("paymentMethod").value
+        };
+
+        try {
+            const response = await fetch(`${API}/orders`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(orderData)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Order failed.");
+            }
+
+            message.style.color = "green";
+            message.textContent = "Order placed successfully!";
+
+            setTimeout(() => {
+                window.location.href = "/orders.html";
+            }, 1500);
+
+        } catch (error) {
+            message.style.color = "red";
+            message.textContent = error.message;
+            button.disabled = false;
+            button.textContent = "Place Order";
+        }
+    });
+
+    loadCart();
+</script>
+
+</body>
+</html>
