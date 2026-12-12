@@ -272,7 +272,6 @@
 
         <p id="message">Loading dashboard...</p>
 
-        <!-- DASHBOARD STATISTICS -->
         <section id="dashboard" class="stats">
 
             <div class="stat-card">
@@ -317,7 +316,6 @@
 
         </section>
 
-        <!-- PRODUCT MANAGEMENT -->
         <section id="products" class="section">
 
             <h2>Product Management</h2>
@@ -348,7 +346,6 @@
 
         </section>
 
-        <!-- ADD / EDIT PRODUCT FORM -->
         <section id="addProduct" class="section" style="display:none;">
 
             <h2 id="formTitle">Add New Product</h2>
@@ -408,7 +405,6 @@
 
         </section>
 
-        <!-- ORDER MANAGEMENT -->
         <section id="orders" class="section">
 
             <h2>Recent Orders</h2>
@@ -434,7 +430,6 @@
 
         </section>
 
-        <!-- USER MANAGEMENT -->
         <section id="users" class="section">
 
             <h2>Customers and Sellers</h2>
@@ -468,7 +463,8 @@
 // API CONFIGURATION
 // =====================================
 
-const API = "http://localhost:5001/api";
+// Works on both localhost and Render.
+const API = "/api";
 
 function getToken() {
     return localStorage.getItem("token");
@@ -515,14 +511,27 @@ async function apiRequest(endpoint, options = {}) {
         throw new Error("Please login first.");
     }
 
-    const response = await fetch(`${API}${endpoint}`, {
-        ...options,
+    let response;
 
-        headers: {
-            Authorization: `Bearer ${token}`,
-            ...(options.headers || {})
-        }
-    });
+    try {
+
+        response = await fetch(`${API}${endpoint}`, {
+            ...options,
+
+            headers: {
+                Authorization: `Bearer ${token}`,
+                ...(options.headers || {})
+            }
+        });
+
+    } catch (error) {
+
+        console.error("Network error:", error);
+
+        throw new Error(
+            "Cannot connect to the server. Please check your internet connection."
+        );
+    }
 
     let data;
 
@@ -557,64 +566,43 @@ function getResponseArray(data, key) {
 
 async function loadStats() {
 
-    try {
+    const data = await apiRequest("/admin/stats");
 
-        const data = await apiRequest("/admin/stats");
+    console.log("Admin statistics response:", data);
 
-        console.log("Admin statistics response:", data);
+    const stats =
+        data?.statistics ||
+        data?.stats ||
+        data?.data?.statistics ||
+        data?.data?.stats;
 
-        // IMPORTANT:
-        // The backend may return statistics or stats.
-
-        const stats =
-            data?.statistics ||
-            data?.stats ||
-            data?.data?.statistics ||
-            data?.data?.stats;
-
-        if (!stats || typeof stats !== "object") {
-            throw new Error(
-                "Statistics were not found in the API response."
-            );
-        }
-
-        document.getElementById("totalUsers").textContent =
-            stats.totalUsers ?? 0;
-
-        document.getElementById("totalCustomers").textContent =
-            stats.totalCustomers ?? 0;
-
-        document.getElementById("totalSellers").textContent =
-            stats.totalSellers ?? 0;
-
-        document.getElementById("totalProducts").textContent =
-            stats.totalProducts ?? 0;
-
-        document.getElementById("totalOrders").textContent =
-            stats.totalOrders ?? 0;
-
-        document.getElementById("pendingOrders").textContent =
-            stats.pendingOrders ?? 0;
-
-        document.getElementById("deliveredOrders").textContent =
-            stats.deliveredOrders ?? 0;
-
-        document.getElementById("totalRevenue").textContent =
-            Number(stats.totalRevenue ?? 0).toLocaleString("en-US") + " ETB";
-
-        console.log("Dashboard statistics loaded successfully.");
-
-    } catch (error) {
-
-        console.error("Statistics error:", error);
-
-        document.getElementById("message").textContent =
-            "Statistics error: " + error.message;
-
-        document.getElementById("message").classList.add("error-message");
-
-        throw error;
+    if (!stats || typeof stats !== "object") {
+        throw new Error("Statistics were not found in the API response.");
     }
+
+    document.getElementById("totalUsers").textContent =
+        stats.totalUsers ?? 0;
+
+    document.getElementById("totalCustomers").textContent =
+        stats.totalCustomers ?? 0;
+
+    document.getElementById("totalSellers").textContent =
+        stats.totalSellers ?? 0;
+
+    document.getElementById("totalProducts").textContent =
+        stats.totalProducts ?? 0;
+
+    document.getElementById("totalOrders").textContent =
+        stats.totalOrders ?? 0;
+
+    document.getElementById("pendingOrders").textContent =
+        stats.pendingOrders ?? 0;
+
+    document.getElementById("deliveredOrders").textContent =
+        stats.deliveredOrders ?? 0;
+
+    document.getElementById("totalRevenue").textContent =
+        Number(stats.totalRevenue ?? 0).toLocaleString("en-US") + " ETB";
 }
 
 // =====================================
@@ -632,23 +620,17 @@ async function loadProducts() {
         const products = getResponseArray(data, "products");
 
         if (products.length === 0) {
-
             tbody.innerHTML =
                 '<tr><td colspan="5">No products found.</td></tr>';
-
             return;
         }
 
         tbody.innerHTML = products.map(product => `
 
             <tr>
-
                 <td>${escapeHTML(product.name)}</td>
-
                 <td>${escapeHTML(product.category)}</td>
-
                 <td>${Number(product.price || 0).toLocaleString("en-US")} ETB</td>
-
                 <td>${escapeHTML(product.stock)}</td>
 
                 <td class="actions">
@@ -664,7 +646,6 @@ async function loadProducts() {
                     </button>
 
                 </td>
-
             </tr>
 
         `).join("");
@@ -674,9 +655,7 @@ async function loadProducts() {
         console.error("Products error:", error);
 
         tbody.innerHTML = `
-            <tr>
-                <td colspan="5">${escapeHTML(error.message)}</td>
-            </tr>
+            <tr><td colspan="5">${escapeHTML(error.message)}</td></tr>
         `;
     }
 }
@@ -774,7 +753,6 @@ async function editProduct(productId) {
         });
 
     } catch (error) {
-
         alert(error.message);
     }
 }
@@ -827,80 +805,63 @@ document.getElementById("productForm").addEventListener(
             !Number.isInteger(productData.stock) ||
             productData.stock < 0
         ) {
-
             message.textContent =
                 "Please enter valid product information.";
-
             return;
         }
 
         try {
 
             submitButton.disabled = true;
-
             submitButton.textContent = "Saving...";
 
             if (productId) {
 
                 await apiRequest(`/admin/products/${productId}`, {
-
                     method: "PUT",
-
                     headers: {
                         "Content-Type": "application/json"
                     },
-
                     body: JSON.stringify(productData)
                 });
 
-                message.textContent =
-                    "Product updated successfully!";
+                message.textContent = "Product updated successfully!";
 
             } else {
 
                 await apiRequest("/admin/products", {
-
                     method: "POST",
-
                     headers: {
                         "Content-Type": "application/json"
                     },
-
                     body: JSON.stringify(productData)
                 });
 
-                message.textContent =
-                    "Product created successfully!";
+                message.textContent = "Product created successfully!";
             }
 
             await loadProducts();
-
             await loadStats();
 
             document.getElementById("productForm").reset();
-
             document.getElementById("productId").value = "";
 
             document.getElementById("formTitle").textContent =
                 "Add New Product";
 
-            submitButton.textContent = "Save Product";
-
         } catch (error) {
 
             console.error("Product save error:", error);
-
             message.textContent = error.message;
 
         } finally {
 
             submitButton.disabled = false;
 
-            if (document.getElementById("productId").value) {
-                submitButton.textContent = "Update Product";
-            } else {
-                submitButton.textContent = "Save Product";
-            }
+            submitButton.textContent =
+                document.getElementById("productId").value
+                    ? "Update Product"
+                    : "Save Product";
         }
     }
 );
@@ -926,7 +887,6 @@ async function deleteProduct(productId) {
             data.message || "Product deleted successfully.";
 
         await loadProducts();
-
         await loadStats();
 
     } catch (error) {
@@ -1018,9 +978,7 @@ async function loadOrders() {
         console.error("Orders error:", error);
 
         tbody.innerHTML = `
-            <tr>
-                <td colspan="6">${escapeHTML(error.message)}</td>
-            </tr>
+            <tr><td colspan="6">${escapeHTML(error.message)}</td></tr>
         `;
     }
 }
@@ -1044,13 +1002,10 @@ async function updateOrder(orderId) {
     try {
 
         await apiRequest(`/admin/orders/${orderId}/status`, {
-
             method: "PUT",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify({ orderStatus })
         });
 
@@ -1058,7 +1013,6 @@ async function updateOrder(orderId) {
             "Order status updated successfully.";
 
         await loadOrders();
-
         await loadStats();
 
     } catch (error) {
@@ -1119,9 +1073,7 @@ async function loadUsers() {
         console.error("Users error:", error);
 
         tbody.innerHTML = `
-            <tr>
-                <td colspan="5">${escapeHTML(error.message)}</td>
-            </tr>
+            <tr><td colspan="5">${escapeHTML(error.message)}</td></tr>
         `;
     }
 }
@@ -1150,19 +1102,11 @@ async function loadDashboard() {
             return;
         }
 
-        // Load each section independently.
-        // One failed section will not stop the others.
-
         const results = await Promise.allSettled([
-
             loadStats(),
-
             loadProducts(),
-
             loadOrders(),
-
             loadUsers()
-
         ]);
 
         const failedSections = results.filter(
