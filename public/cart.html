@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -100,7 +100,7 @@
         }
 
         .quantity input {
-            width: 65px;
+            width: 75px;
             padding: 9px;
             border: 1px solid #ccc;
             border-radius: 5px;
@@ -178,6 +178,10 @@
             text-align: center;
         }
 
+        .empty p {
+            margin: 12px 0;
+        }
+
         .empty a {
             display: inline-block;
             margin-top: 20px;
@@ -187,6 +191,7 @@
         #message {
             margin-bottom: 15px;
             font-weight: bold;
+            overflow-wrap: anywhere;
         }
 
         @media (max-width: 750px) {
@@ -221,7 +226,7 @@
 
     <h1 class="page-title">My Shopping Cart</h1>
 
-    <p id="message"></p>
+    <p id="message" role="status" aria-live="polite"></p>
 
     <div class="cart-layout">
 
@@ -263,7 +268,9 @@
 </div>
 
 <script>
-    const API = "http://localhost:5001/api";
+
+    // CORRECT API URL FOR LOCAL AND RENDER
+    const API = "/api";
 
     const token = localStorage.getItem("token");
 
@@ -271,23 +278,27 @@
     const message = document.getElementById("message");
     const checkoutButton = document.getElementById("checkoutButton");
 
-    // Check login
+    // CHECK LOGIN
+
     if (!token) {
         window.location.href = "/auth.html";
     }
 
-    // Display messages
+    // DISPLAY MESSAGES
+
     function showMessage(text, color = "red") {
         message.textContent = text;
         message.style.color = color;
     }
 
-    // Format ETB
+    // FORMAT PRICE
+
     function formatPrice(price) {
         return Number(price || 0).toLocaleString() + " ETB";
     }
 
-    // Escape HTML
+    // ESCAPE HTML
+
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, character => ({
             "&": "&amp;",
@@ -298,30 +309,60 @@
         })[character]);
     }
 
-    // Load shopping cart
+    // HANDLE SERVER RESPONSE
+
+    async function readResponse(response) {
+
+        const contentType =
+            response.headers.get("content-type") || "";
+
+        if (!contentType.includes("application/json")) {
+            throw new Error(
+                "Unexpected server response. Please check the backend API."
+            );
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Request failed.");
+        }
+
+        return data;
+    }
+
+    // LOAD SHOPPING CART
+
     async function loadCart() {
+
         cartItems.innerHTML = "Loading your cart...";
         checkoutButton.disabled = true;
 
+        showMessage("");
+
         try {
+
             const response = await fetch(`${API}/cart`, {
+
                 method: "GET",
+
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
+
             });
 
-            const data = await response.json();
+            const data = await readResponse(response);
 
-            if (!response.ok) {
-                throw new Error(data.message || "Unable to load cart.");
-            }
-
-            // Supports both response formats
             const cart = data.cart || data;
             const items = cart.items || [];
 
+            if (!Array.isArray(items)) {
+                throw new Error("Invalid cart data received from server.");
+            }
+
             if (items.length === 0) {
+
                 cartItems.innerHTML = `
                     <div class="empty">
                         <h2>Your cart is empty</h2>
@@ -338,8 +379,6 @@
                 return;
             }
 
-            checkoutButton.disabled = false;
-
             cartItems.innerHTML = items.map(item => {
 
                 const product = item.product;
@@ -348,7 +387,10 @@
                 const price = Number(product?.price || 0);
                 const quantity = Number(item.quantity || 1);
                 const stock = Number(product?.stock || 0);
+
                 const subtotal = price * quantity;
+
+                const itemId = escapeHTML(item._id);
 
                 return `
                     <div class="cart-item">
@@ -365,6 +407,10 @@
                                 Subtotal: ${formatPrice(subtotal)}
                             </p>
 
+                            <p>
+                                Available stock: ${stock}
+                            </p>
+
                         </div>
 
                         <div class="item-actions">
@@ -373,15 +419,15 @@
 
                                 <input
                                     type="number"
-                                    id="qty-${item._id}"
+                                    id="qty-${itemId}"
                                     value="${quantity}"
                                     min="1"
-                                    max="${stock}"
+                                    ${stock > 0 ? `max="${stock}"` : ""}
                                 >
 
                                 <button
                                     class="update-btn"
-                                    onclick="updateQuantity('${item._id}', ${stock})">
+                                    onclick="updateQuantity('${itemId}', ${stock})">
                                     Update
                                 </button>
 
@@ -389,7 +435,7 @@
 
                             <button
                                 class="remove-btn"
-                                onclick="removeItem('${item._id}')">
+                                onclick="removeItem('${itemId}')">
                                 Remove
                             </button>
 
@@ -400,7 +446,14 @@
 
             }).join("");
 
-            const total = Number(cart.totalPrice || 0);
+            const total = Number(
+                cart.totalPrice ??
+                items.reduce((sum, item) => {
+                    return sum +
+                        Number(item.product?.price || 0) *
+                        Number(item.quantity || 1);
+                }, 0)
+            );
 
             document.getElementById("subtotal").textContent =
                 formatPrice(total);
@@ -408,13 +461,20 @@
             document.getElementById("total").textContent =
                 formatPrice(total);
 
+            checkoutButton.disabled = false;
+
         } catch (error) {
+
+            console.error("Cart loading error:", error);
 
             cartItems.innerHTML = `
                 <div class="empty">
                     <h2>Unable to load your cart</h2>
                     <p>${escapeHTML(error.message)}</p>
-                    <button class="update-btn" onclick="loadCart()">
+
+                    <button
+                        class="update-btn"
+                        onclick="loadCart()">
                         Try Again
                     </button>
                 </div>
@@ -424,26 +484,31 @@
         }
     }
 
-    // Update product quantity
+    // UPDATE PRODUCT QUANTITY
+
     async function updateQuantity(itemId, stock) {
 
         const input = document.getElementById(`qty-${itemId}`);
+
         const quantity = Number(input.value);
 
         if (
             !Number.isInteger(quantity) ||
             quantity < 1 ||
-            quantity > stock
+            (stock > 0 && quantity > stock)
         ) {
-            showMessage("Enter a valid quantity within available stock.");
+            showMessage(
+                "Enter a valid quantity within available stock."
+            );
             return;
         }
 
         try {
 
             const response = await fetch(
-                `${API}/cart/update/${itemId}`,
+                `${API}/cart/update/${encodeURIComponent(itemId)}`,
                 {
+
                     method: "PUT",
 
                     headers: {
@@ -452,25 +517,29 @@
                     },
 
                     body: JSON.stringify({ quantity })
+
                 }
             );
 
-            const data = await response.json();
+            await readResponse(response);
 
-            if (!response.ok) {
-                throw new Error(data.message || "Update failed.");
-            }
-
-            showMessage("Cart updated successfully!", "green");
+            showMessage(
+                "Cart updated successfully!",
+                "green"
+            );
 
             await loadCart();
 
         } catch (error) {
+
+            console.error("Cart update error:", error);
+
             showMessage(error.message);
         }
     }
 
-    // Remove product
+    // REMOVE PRODUCT
+
     async function removeItem(itemId) {
 
         if (!confirm("Are you sure you want to remove this product?")) {
@@ -480,40 +549,51 @@
         try {
 
             const response = await fetch(
-                `${API}/cart/remove/${itemId}`,
+                `${API}/cart/remove/${encodeURIComponent(itemId)}`,
                 {
+
                     method: "DELETE",
 
                     headers: {
                         Authorization: `Bearer ${token}`
                     }
+
                 }
             );
 
-            const data = await response.json();
+            await readResponse(response);
 
-            if (!response.ok) {
-                throw new Error(data.message || "Remove failed.");
-            }
-
-            showMessage("Product removed successfully!", "green");
+            showMessage(
+                "Product removed successfully!",
+                "green"
+            );
 
             await loadCart();
 
         } catch (error) {
+
+            console.error("Cart removal error:", error);
+
             showMessage(error.message);
         }
     }
 
-    // Checkout
+    // CHECKOUT
+
     function checkout() {
+
         window.location.href = "/checkout.html";
+
     }
 
-    // Start
-    loadCart();
+    // START
+
+    if (token) {
+        loadCart();
+    }
 
 </script>
 
 </body>
 </html>
+```
