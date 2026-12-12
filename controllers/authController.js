@@ -1,9 +1,11 @@
-
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
+// =====================================
 // REGISTER USER
+// =====================================
+
 exports.register = async (req, res) => {
     try {
         const { fullName, email, password, role, phone } = req.body;
@@ -15,6 +17,8 @@ exports.register = async (req, res) => {
             });
         }
 
+        const normalizedEmail = email.trim().toLowerCase();
+
         if (password.length < 8) {
             return res.status(400).json({
                 success: false,
@@ -22,7 +26,9 @@ exports.register = async (req, res) => {
             });
         }
 
-        const existingUser = await User.findOne({ email });
+        const existingUser = await User.findOne({
+            email: normalizedEmail
+        });
 
         if (existingUser) {
             return res.status(409).json({
@@ -31,20 +37,20 @@ exports.register = async (req, res) => {
             });
         }
 
-        // Do not allow public registration as admin.
+        // Public registration cannot create admin accounts
         const userRole = role === "seller" ? "seller" : "customer";
 
         const hashedPassword = await bcrypt.hash(password, 12);
 
         const user = await User.create({
-            fullName,
-            email,
+            fullName: fullName.trim(),
+            email: normalizedEmail,
             password: hashedPassword,
             role: userRole,
-            phone
+            phone: phone || ""
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
             message: "Registration successful",
             user: {
@@ -56,7 +62,9 @@ exports.register = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Registration error:", error);
+
+        return res.status(500).json({
             success: false,
             message: "Registration failed"
         });
@@ -64,7 +72,10 @@ exports.register = async (req, res) => {
 };
 
 
+// =====================================
 // LOGIN USER
+// =====================================
+
 exports.login = async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -76,8 +87,10 @@ exports.login = async (req, res) => {
             });
         }
 
+        const normalizedEmail = email.trim().toLowerCase();
+
         const user = await User.findOne({
-            email: email.toLowerCase()
+            email: normalizedEmail
         });
 
         if (!user || !user.isActive) {
@@ -99,6 +112,10 @@ exports.login = async (req, res) => {
             });
         }
 
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET is not configured");
+        }
+
         const token = jwt.sign(
             {
                 id: user._id,
@@ -110,7 +127,7 @@ exports.login = async (req, res) => {
             }
         );
 
-        res.json({
+        return res.status(200).json({
             success: true,
             message: "Login successful",
             token,
@@ -123,7 +140,9 @@ exports.login = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Login error:", error);
+
+        return res.status(500).json({
             success: false,
             message: "Login failed"
         });
