@@ -51,13 +51,6 @@ const userSchema = new mongoose.Schema(
     }
 );
 
-// Normalize email before saving
-userSchema.pre("save", function (next) {
-    if (this.email) {
-        this.email = this.email.trim().toLowerCase();
-    }
-
-    next();
-});
+// Email normalization is handled by lowercase and trim above.
 
 module.exports = mongoose.model("User", userSchema);
