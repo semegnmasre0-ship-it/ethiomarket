@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -290,7 +290,8 @@
 
 <script>
 
-    const API = "http://localhost:5001/api";
+    // API URL: Works on local server and Render deployment
+    const API = "/api";
 
     const message = document.getElementById("message");
 
@@ -345,6 +346,31 @@
 
     }
 
+    // READ SERVER RESPONSE
+
+    async function readResponse(response) {
+
+        const contentType =
+            response.headers.get("content-type") || "";
+
+        if (!contentType.includes("application/json")) {
+            throw new Error(
+                "Unexpected server response. Please check the backend API."
+            );
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Something went wrong."
+            );
+        }
+
+        return data;
+
+    }
+
     // REGISTER ACCOUNT
 
     document.getElementById("registerForm")
@@ -352,7 +378,8 @@
 
         event.preventDefault();
 
-        const button = document.getElementById("registerButton");
+        const button =
+            document.getElementById("registerButton");
 
         button.disabled = true;
         button.textContent = "Creating Account...";
@@ -361,15 +388,20 @@
 
         const body = {
 
-            fullName: document.getElementById("fullName").value.trim(),
+            fullName:
+                document.getElementById("fullName").value.trim(),
 
-            email: document.getElementById("registerEmail").value.trim(),
+            email:
+                document.getElementById("registerEmail").value.trim(),
 
-            phone: document.getElementById("phone").value.trim(),
+            phone:
+                document.getElementById("phone").value.trim(),
 
-            password: document.getElementById("registerPassword").value,
+            password:
+                document.getElementById("registerPassword").value,
 
-            role: document.getElementById("role").value
+            role:
+                document.getElementById("role").value
 
         };
 
@@ -387,13 +419,7 @@
 
             });
 
-            const data = await response.json();
-
-            if (!response.ok) {
-
-                throw new Error(data.message || "Registration failed.");
-
-            }
+            await readResponse(response);
 
             document.getElementById("registerForm").reset();
 
@@ -408,7 +434,12 @@
 
         } catch (error) {
 
-            showMessage(error.message, "error");
+            console.error("Registration error:", error);
+
+            showMessage(
+                error.message || "Unable to connect to the server.",
+                "error"
+            );
 
         } finally {
 
@@ -426,7 +457,8 @@
 
         event.preventDefault();
 
-        const button = document.getElementById("loginButton");
+        const button =
+            document.getElementById("loginButton");
 
         button.disabled = true;
         button.textContent = "Logging In...";
@@ -435,9 +467,11 @@
 
         const body = {
 
-            email: document.getElementById("loginEmail").value.trim(),
+            email:
+                document.getElementById("loginEmail").value.trim(),
 
-            password: document.getElementById("loginPassword").value
+            password:
+                document.getElementById("loginPassword").value
 
         };
 
@@ -455,33 +489,42 @@
 
             });
 
-            const data = await response.json();
-
-            if (!response.ok) {
-
-                throw new Error(data.message || "Login failed.");
-
-            }
+            const data = await readResponse(response);
 
             if (!data.token || !data.user) {
-                throw new Error("The server returned an incomplete login response.");
+
+                throw new Error(
+                    "The server returned an incomplete login response."
+                );
+
             }
 
-            // Save login information
+            // SAVE LOGIN INFORMATION
 
             localStorage.setItem("token", data.token);
 
-            localStorage.setItem("user", JSON.stringify(data.user));
+            localStorage.setItem(
+                "user",
+                JSON.stringify(data.user)
+            );
 
-            showMessage("Login successful! Opening dashboard...", "success");
+            showMessage(
+                "Login successful! Opening dashboard...",
+                "success"
+            );
 
-            // Redirect to dashboard
+            // REDIRECT TO DASHBOARD
 
             window.location.href = "/dashboard.html";
 
         } catch (error) {
 
-            showMessage(error.message, "error");
+            console.error("Login error:", error);
+
+            showMessage(
+                error.message || "Unable to connect to the server.",
+                "error"
+            );
 
         } finally {
 
@@ -496,3 +539,4 @@
 
 </body>
 </html>
+```
