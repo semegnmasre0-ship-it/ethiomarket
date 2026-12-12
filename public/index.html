@@ -784,4 +784,315 @@
         </div>
 
         <div class="developer-info">
-            <span class="developer-label">
+            <span class="developer-label">MEET THE DEVELOPER</span>
+            <h2>About the Developer</h2>
+            <h3>Semagn Masre</h3>
+
+            <p>
+                I am a Computer Science student at Debre Berhan
+                University and the founder and developer of EthioMarket.
+            </p>
+
+            <p>
+                My passion is building useful digital solutions
+                that make everyday activities easier. EthioMarket
+                is one of my projects, created to provide a
+                convenient online shopping experience.
+            </p>
+
+            <div class="developer-skills">
+                <span>HTML</span>
+                <span>CSS</span>
+                <span>JavaScript</span>
+                <span>Node.js</span>
+                <span>Express.js</span>
+                <span>MongoDB</span>
+            </div>
+
+            <p class="developer-role">
+                Founder & Full-Stack Developer — EthioMarket
+            </p>
+
+            <div class="developer-social">
+                <h4>Connect With Me</h4>
+
+                <div class="social-icons">
+                    <a href="https://t.me/comptem45"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="social-link telegram"
+                        aria-label="Telegram">
+                        <i class="fa-brands fa-telegram"></i>
+                    </a>
+
+                    <a href="mailto:semagnmare@gmail.com"
+                        class="social-link email"
+                        aria-label="Email">
+                        <i class="fa-solid fa-envelope"></i>
+                    </a>
+
+                    <a href="#"
+                        class="social-link github"
+                        aria-label="GitHub">
+                        <i class="fa-brands fa-github"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="contact-section" id="contact">
+    <div class="contact-container">
+        <div class="section-heading">
+            <span>GET IN TOUCH</span>
+            <h2>Contact Us</h2>
+            <p>Have a question? We would be happy to hear from you.</p>
+        </div>
+
+        <div class="contact-grid">
+            <div class="contact-card">
+                <i class="fa-solid fa-envelope"></i>
+                <h3>Email</h3>
+                <a href="mailto:semagnmare@gmail.com">
+                    semagnmare@gmail.com
+                </a>
+            </div>
+
+            <div class="contact-card">
+                <i class="fa-brands fa-telegram"></i>
+                <h3>Telegram</h3>
+                <a href="https://t.me/comptem45"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    @comptem45
+                </a>
+            </div>
+
+            <div class="contact-card">
+                <i class="fa-solid fa-location-dot"></i>
+                <h3>Location</h3>
+                <p>Ethiopia</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-content">
+        <div>
+            <h3>EthioMarket</h3>
+            <p>
+                Discover products and enjoy a convenient
+                online shopping experience.
+            </p>
+        </div>
+
+        <div>
+            <h3>Quick Links</h3>
+            <ul class="footer-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#products">Products</a></li>
+                <li><a href="#about">About Us</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h3>My Account</h3>
+            <ul class="footer-links">
+                <li><a href="/auth.html">Login / Register</a></li>
+                <li><a href="/dashboard.html">Dashboard</a></li>
+                <li><a href="/cart.html">Shopping Cart</a></li>
+                <li><a href="/orders.html">My Orders</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="copyright">
+        &copy; <span id="year"></span> EthioMarket.
+        All rights reserved.
+        <br>
+        Designed and developed with care.
+    </div>
+</footer>
+
+<script>
+    // MOBILE MENU
+    const menuBtn = document.getElementById("menuBtn");
+    const navLinks = document.getElementById("navLinks");
+
+    menuBtn.addEventListener("click", () => {
+        navLinks.classList.toggle("active");
+    });
+
+    document.querySelectorAll(".nav-links a").forEach(link => {
+        link.addEventListener("click", () => {
+            navLinks.classList.remove("active");
+        });
+    });
+
+    // CURRENT YEAR
+    document.getElementById("year").textContent =
+        new Date().getFullYear();
+
+    // PRODUCT ELEMENTS
+    const productsGrid = document.getElementById("productsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
+
+    let allProducts = [];
+
+    // SAFE TEXT DISPLAY
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    // PRODUCT IMAGE
+    function getProductImage(product) {
+        const image = typeof product.image === "string"
+            ? product.image.trim()
+            : "";
+
+        if (image) {
+            return image;
+        }
+
+        return "/images/images.jpg";
+    }
+
+    // PRODUCT PRICE
+    function getProductPrice(product) {
+        const price = Number(product.price);
+
+        return Number.isFinite(price)
+            ? price.toLocaleString()
+            : "Contact us";
+    }
+
+    // RENDER PRODUCTS
+    function renderProducts(products) {
+        productsGrid.innerHTML = "";
+
+        if (!products || products.length === 0) {
+            productsGrid.innerHTML =
+                '<div class="message">No products found.</div>';
+            return;
+        }
+
+        products.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "product-card";
+
+            const image = document.createElement("img");
+            image.src = getProductImage(product);
+            image.alt = product.name || "Product";
+            image.loading = "lazy";
+
+            image.onerror = () => {
+                if (image.src.endsWith("/images/images.jpg")) {
+                    image.style.display = "none";
+                    return;
+                }
+
+                image.src = "/images/images.jpg";
+            };
+
+            const info = document.createElement("div");
+            info.className = "product-info";
+
+            const name = document.createElement("h3");
+            name.textContent = product.name || "Unnamed product";
+
+            const description = document.createElement("p");
+            description.textContent =
+                (product.description || "Explore this product.").slice(0, 110);
+
+            const price = document.createElement("div");
+            price.className = "product-price";
+            price.textContent = "ETB " + getProductPrice(product);
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = "View Product";
+
+            button.addEventListener("click", () => {
+                if (product._id) {
+                    window.location.href =
+                        "/product-details.html?id=" +
+                        encodeURIComponent(product._id);
+                } else {
+                    alert("Product details are unavailable.");
+                }
+            });
+
+            info.append(name, description, price, button);
+            card.append(image, info);
+
+            productsGrid.appendChild(card);
+        });
+    }
+
+    // LOAD PRODUCTS FROM BACKEND
+    async function loadProducts() {
+        try {
+            productsGrid.innerHTML =
+                '<div class="message">Loading products...</div>';
+
+            const response = await fetch("/api/products");
+
+            if (!response.ok) {
+                throw new Error("Could not load products.");
+            }
+
+            const result = await response.json();
+
+            allProducts = Array.isArray(result)
+                ? result
+                : result.products || result.data || [];
+
+            renderProducts(allProducts);
+
+        } catch (error) {
+            console.error("Product loading error:", error);
+
+            productsGrid.innerHTML =
+                '<div class="message">Unable to load products. Please try again later.</div>';
+        }
+    }
+
+    // PRODUCT SEARCH
+    function searchProducts() {
+        const query = searchInput.value.trim().toLowerCase();
+
+        const filtered = allProducts.filter(product => {
+            const name = (product.name || "").toLowerCase();
+            const description =
+                (product.description || "").toLowerCase();
+
+            const category = (product.category || "").toLowerCase();
+
+            return name.includes(query) ||
+                description.includes(query) ||
+                category.includes(query);
+        });
+
+        renderProducts(filtered);
+    }
+
+    searchBtn.addEventListener("click", searchProducts);
+    searchInput.addEventListener("input", searchProducts);
+
+    // START
+    loadProducts();
+</script>
+
+</body>
+</html>
+```
