@@ -5,21 +5,28 @@ const userSchema = new mongoose.Schema(
     {
         fullName: {
             type: String,
-            required: true,
-            trim: true
+            required: [true, "Full name is required"],
+            trim: true,
+            minlength: 2,
+            maxlength: 100
         },
 
         email: {
             type: String,
-            required: true,
+            required: [true, "Email is required"],
             unique: true,
             lowercase: true,
-            trim: true
+            trim: true,
+            match: [
+                /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                "Please enter a valid email address"
+            ]
         },
 
         password: {
             type: String,
-            required: true
+            required: [true, "Password is required"],
+            minlength: 8
         },
 
         role: {
@@ -30,7 +37,8 @@ const userSchema = new mongoose.Schema(
 
         phone: {
             type: String,
-            default: ""
+            default: "",
+            trim: true
         },
 
         isActive: {
@@ -42,5 +50,14 @@ const userSchema = new mongoose.Schema(
         timestamps: true
     }
 );
+
+// Normalize email before saving
+userSchema.pre("save", function (next) {
+    if (this.email) {
+        this.email = this.email.trim().toLowerCase();
+    }
+
+    next();
+});
 
 module.exports = mongoose.model("User", userSchema);

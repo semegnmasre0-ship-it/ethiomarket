@@ -1,10 +1,16 @@
 
+const mongoose = require("mongoose");
 const Order = require("../models/Order");
 const Cart = require("../models/Cart");
 const Product = require("../models/Product");
 
-// PLACE CUSTOMER ORDER
+// =====================================
+// 1. PLACE CUSTOMER ORDER
+// =====================================
+
 const createOrder = async (req, res) => {
+    const session = await mongoose.startSession();
+
     try {
         const {
             shippingAddress,
@@ -12,7 +18,12 @@ const createOrder = async (req, res) => {
             paymentMethod
         } = req.body;
 
-        if (!shippingAddress || !phone) {
+        if (
+            typeof shippingAddress !== "string" ||
+            !shippingAddress.trim() ||
+            typeof phone !== "string" ||
+            !phone.trim()
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Delivery address and phone are required."
@@ -34,110 +45,177 @@ const createOrder = async (req, res) => {
             });
         }
 
-        const cart = await Cart.findOne({
-            customer: req.user._id
-        }).populate("items.product");
+        let createdOrder;
 
-        if (!cart || cart.items.length === 0) {
-            return res.status(400).json({
-                success: false,
-                message: "Your shopping cart is empty."
-            });
-        }
+        await session.withTransaction(async () => {
 
-        let totalPrice = 0;
-        const orderItems = [];
+            // Find customer's cart
+            const cart = await Cart.findOne({
+                customer: req.user._id
+            })
+                .populate("items.product")
+                .session(session);
 
-        for (const item of cart.items) {
-            const product = item.product;
-
-            if (!product || !product.isAvailable) {
-                return res.status(400).json({
-                    success: false,
-                    message: "A product in your cart is unavailable."
-                });
+            if (!cart || cart.items.length === 0) {
+                throw new Error("Your shopping cart is empty.");
             }
 
-            if (product.stock < item.quantity) {
-                return res.status(400).json({
-                    success: false,
-                    message: `Insufficient stock for ${product.name}.`
+            let totalPrice = 0;
+            const orderItems = [];
+
+            // Validate products and calculate prices on the server
+            for (const item of cart.items) {
+                const product = item.product;
+
+                if (!product || product.isAvailable === false) {
+                    throw new Error(
+                        "A product in your cart is unavailable."
+                    );
+                }
+
+                if (
+                    !Number.isInteger(item.quantity) ||
+                    item.quantity < 1
+                ) {
+                    throw new Error("Invalid product quantity.");
+                }
+
+                // Atomically reserve available stock
+                const updatedProduct = await Product.findOneAndUpdate(
+                    {
+                        _id: product._id,
+                        stock: { $gte: item.quantity },
+                        isAvailable: true
+                    },
+                    {
+                        $inc: { stock: -item.quantity }
+                    },
+                    {
+                        new: true,
+                        session
+                    }
+                );
+
+                if (!updatedProduct) {
+                    throw new Error(
+                        `Insufficient stock for ${product.name}.`
+                    );
+                }
+
+                // Calculate using database product price
+                totalPrice += product.price * item.quantity;
+
+                orderItems.push({
+                    product: product._id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: item.quantity
                 });
+
+                // Update availability if stock reaches zero
+                if (updatedProduct.stock === 0) {
+                    await Product.updateOne(
+                        { _id: product._id },
+                        { $set: { isAvailable: false } },
+                        { session }
+                    );
+                }
             }
 
-            totalPrice += product.price * item.quantity;
+            // Create order
+            const orders = await Order.create(
+                [{
+                    customer: req.user._id,
+                    items: orderItems,
+                    totalPrice,
+                    shippingAddress: shippingAddress.trim(),
+                    phone: phone.trim(),
+                    paymentMethod: method,
+                    paymentStatus: "pending",
+                    orderStatus: "pending"
+                }],
+                { session }
+            );
 
-            orderItems.push({
-                product: product._id,
-                name: product.name,
-                price: product.price,
-                quantity: item.quantity
-            });
-        }
+            createdOrder = orders[0];
 
-        const order = await Order.create({
-            customer: req.user._id,
-            items: orderItems,
-            totalPrice,
-            shippingAddress: shippingAddress.trim(),
-            phone: phone.trim(),
-            paymentMethod: method
+            // Clear shopping cart
+            cart.items = [];
+            await cart.save({ session });
         });
 
-        // Reduce available stock after order creation
-        for (const item of cart.items) {
-            await Product.findByIdAndUpdate(
-                item.product._id,
-                {
-                    $inc: { stock: -item.quantity }
-                }
-            );
-        }
-
-        // Empty customer's cart
-        cart.items = [];
-        await cart.save();
-
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
             message: "Order placed successfully!",
-            order
+            order: createdOrder
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Create order error:", error);
+
+        const clientErrors = [
+            "Your shopping cart is empty.",
+            "A product in your cart is unavailable.",
+            "Invalid product quantity."
+        ];
+
+        const isClientError =
+            clientErrors.includes(error.message) ||
+            error.message.startsWith("Insufficient stock for");
+
+        return res.status(isClientError ? 400 : 500).json({
             success: false,
-            message: error.message
+            message: isClientError
+                ? error.message
+                : "Could not place your order. Please try again."
         });
+
+    } finally {
+        await session.endSession();
     }
 };
 
 
-// GET CUSTOMER ORDER HISTORY
+// =====================================
+// 2. GET CUSTOMER ORDER HISTORY
+// =====================================
+
 const getMyOrders = async (req, res) => {
     try {
         const orders = await Order.find({
             customer: req.user._id
         }).sort({ createdAt: -1 });
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             count: orders.length,
             orders
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Get customer orders error:", error);
+
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Could not retrieve your orders."
         });
     }
 };
 
 
-// GET SINGLE CUSTOMER ORDER
+// =====================================
+// 3. GET SINGLE CUSTOMER ORDER
+// =====================================
+
 const getOrder = async (req, res) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid order ID."
+            });
+        }
+
         const order = await Order.findOne({
             _id: req.params.id,
             customer: req.user._id
@@ -150,19 +228,25 @@ const getOrder = async (req, res) => {
             });
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             order
         });
 
     } catch (error) {
-        res.status(400).json({
+        console.error("Get single order error:", error);
+
+        return res.status(500).json({
             success: false,
-            message: "Invalid order ID."
+            message: "Could not retrieve order."
         });
     }
 };
 
+
+// =====================================
+// EXPORT FUNCTIONS
+// =====================================
 
 module.exports = {
     createOrder,

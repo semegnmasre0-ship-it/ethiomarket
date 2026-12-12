@@ -8,30 +8,26 @@ const User = require("../models/User");
 
 const protect = async (req, res, next) => {
     try {
-        let token;
+        const authHeader = req.headers.authorization;
 
-        // Read token from Authorization header
-        if (
-            req.headers.authorization &&
-            req.headers.authorization.startsWith("Bearer ")
-        ) {
-            token = req.headers.authorization.split(" ")[1];
-        }
-
-        if (!token) {
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
             return res.status(401).json({
                 success: false,
                 message: "Access denied. Please login first."
             });
         }
 
-        // Verify JWT token
-        const decoded = jwt.verify(
-            token,
-            process.env.JWT_SECRET
-        );
+        const token = authHeader.split(" ")[1];
 
-        // Find user in database
+        if (!token || !process.env.JWT_SECRET) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid authentication token."
+            });
+        }
+
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
         const user = await User.findById(decoded.id).select("-password");
 
         if (!user) {
@@ -41,19 +37,20 @@ const protect = async (req, res, next) => {
             });
         }
 
-        if (!user.isActive) {
+        if (user.isActive === false) {
             return res.status(403).json({
                 success: false,
                 message: "Your account is inactive."
             });
         }
 
-        // Attach user to request
         req.user = user;
 
         next();
 
     } catch (error) {
+        console.error("Authentication error:", error.message);
+
         return res.status(401).json({
             success: false,
             message: "Invalid or expired authentication token."
@@ -62,7 +59,22 @@ const protect = async (req, res, next) => {
 };
 
 // =====================================
-// SELLER ONLY MIDDLEWARE
+// CUSTOMER ONLY
+// =====================================
+
+const customerOnly = (req, res, next) => {
+    if (req.user && req.user.role === "customer") {
+        return next();
+    }
+
+    return res.status(403).json({
+        success: false,
+        message: "Customer account required."
+    });
+};
+
+// =====================================
+// SELLER ONLY
 // =====================================
 
 const sellerOnly = (req, res, next) => {
@@ -72,12 +84,12 @@ const sellerOnly = (req, res, next) => {
 
     return res.status(403).json({
         success: false,
-        message: "Access denied. Seller account required."
+        message: "Seller account required."
     });
 };
 
 // =====================================
-// ADMIN ONLY MIDDLEWARE
+// ADMIN ONLY
 // =====================================
 
 const adminOnly = (req, res, next) => {
@@ -87,16 +99,36 @@ const adminOnly = (req, res, next) => {
 
     return res.status(403).json({
         success: false,
-        message: "Access denied. Admin account required."
+        message: "Admin account required."
     });
 };
 
 // =====================================
-// EXPORT MIDDLEWARE
+// SELLER OR ADMIN
+// =====================================
+
+const sellerOrAdmin = (req, res, next) => {
+    if (
+        req.user &&
+        ["seller", "admin"].includes(req.user.role)
+    ) {
+        return next();
+    }
+
+    return res.status(403).json({
+        success: false,
+        message: "Seller or admin access required."
+    });
+};
+
+// =====================================
+// EXPORT
 // =====================================
 
 module.exports = {
     protect,
+    customerOnly,
     sellerOnly,
-    adminOnly
+    adminOnly,
+    sellerOrAdmin
 };

@@ -5,41 +5,47 @@ const productSchema = new mongoose.Schema(
     {
         name: {
             type: String,
-            required: true,
-            trim: true
+            required: [true, "Product name is required."],
+            trim: true,
+            minlength: 2,
+            maxlength: 150
         },
 
         description: {
             type: String,
-            required: true
+            required: [true, "Product description is required."],
+            trim: true,
+            maxlength: 2000
         },
 
         price: {
             type: Number,
-            required: true,
-            min: 0
+            required: [true, "Product price is required."],
+            min: [0, "Price cannot be negative."]
         },
 
         category: {
             type: String,
-            required: true
+            required: [true, "Product category is required."],
+            trim: true
         },
 
         image: {
             type: String,
+            trim: true,
             default: ""
         },
 
         seller: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
-            required: true
+            required: [true, "Seller is required."]
         },
 
         stock: {
             type: Number,
             default: 0,
-            min: 0
+            min: [0, "Stock cannot be negative."]
         },
 
         isAvailable: {

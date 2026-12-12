@@ -1,4 +1,6 @@
 
+const mongoose = require("mongoose");
+
 const User = require("../models/User");
 const Product = require("../models/Product");
 const Order = require("../models/Order");
@@ -6,6 +8,7 @@ const Order = require("../models/Order");
 // =====================================
 // 1. ADMIN DASHBOARD STATISTICS
 // =====================================
+
 const getDashboardStats = async (req, res) => {
     try {
         const [
@@ -58,8 +61,7 @@ const getDashboardStats = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: "Could not load dashboard statistics.",
-            error: error.message
+            message: "Could not load dashboard statistics."
         });
     }
 };
@@ -67,11 +69,13 @@ const getDashboardStats = async (req, res) => {
 // =====================================
 // 2. GET ALL USERS
 // =====================================
+
 const getAllUsers = async (req, res) => {
     try {
         const users = await User.find()
             .select("-password")
-            .sort({ createdAt: -1 });
+            .sort({ createdAt: -1 })
+            .lean();
 
         return res.status(200).json({
             success: true,
@@ -84,7 +88,7 @@ const getAllUsers = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Could not retrieve users."
         });
     }
 };
@@ -92,6 +96,7 @@ const getAllUsers = async (req, res) => {
 // =====================================
 // 3. GET ALL ORDERS
 // =====================================
+
 const getAllOrders = async (req, res) => {
     try {
         const orders = await Order.find()
@@ -99,8 +104,6 @@ const getAllOrders = async (req, res) => {
             .populate("items.product", "name image")
             .sort({ createdAt: -1 })
             .lean();
-
-        console.log("Admin retrieved orders:", orders.length);
 
         return res.status(200).json({
             success: true,
@@ -113,8 +116,7 @@ const getAllOrders = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: "Could not retrieve orders.",
-            error: error.message
+            message: "Could not retrieve orders."
         });
     }
 };
@@ -122,6 +124,7 @@ const getAllOrders = async (req, res) => {
 // =====================================
 // 4. UPDATE ORDER STATUS
 // =====================================
+
 const updateOrderStatus = async (req, res) => {
     try {
         const allowedStatuses = [
@@ -139,6 +142,13 @@ const updateOrderStatus = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Invalid order status."
+            });
+        }
+
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid order ID."
             });
         }
 
@@ -169,7 +179,7 @@ const updateOrderStatus = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Could not update order status."
         });
     }
 };
@@ -177,6 +187,7 @@ const updateOrderStatus = async (req, res) => {
 // =====================================
 // 5. CREATE PRODUCT
 // =====================================
+
 const createProduct = async (req, res) => {
     try {
         const {
@@ -189,10 +200,13 @@ const createProduct = async (req, res) => {
         } = req.body;
 
         if (
-            !name?.trim() ||
-            !description?.trim() ||
-            price === undefined ||
-            !category?.trim()
+            typeof name !== "string" ||
+            !name.trim() ||
+            typeof description !== "string" ||
+            !description.trim() ||
+            typeof category !== "string" ||
+            !category.trim() ||
+            price === undefined
         ) {
             return res.status(400).json({
                 success: false,
@@ -212,6 +226,13 @@ const createProduct = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Enter a valid price and stock."
+            });
+        }
+
+        if (image !== undefined && typeof image !== "string") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid product image."
             });
         }
 
@@ -237,7 +258,7 @@ const createProduct = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Could not create product. Check the product details."
         });
     }
 };
@@ -245,16 +266,23 @@ const createProduct = async (req, res) => {
 // =====================================
 // 6. UPDATE PRODUCT
 // =====================================
+
 const updateProduct = async (req, res) => {
     try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid product ID."
+            });
+        }
+
         const allowedFields = [
             "name",
             "description",
             "price",
             "category",
             "image",
-            "stock",
-            "isAvailable"
+            "stock"
         ];
 
         const updates = {};
@@ -265,22 +293,70 @@ const updateProduct = async (req, res) => {
             }
         }
 
-        if (updates.name !== undefined) {
-            updates.name = String(updates.name).trim();
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "No valid product details provided."
+            });
         }
 
-        if (updates.category !== undefined) {
-            updates.category = String(updates.category).trim();
+        if (updates.name !== undefined) {
+            if (
+                typeof updates.name !== "string" ||
+                !updates.name.trim()
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Product name is required."
+                });
+            }
+
+            updates.name = updates.name.trim();
         }
 
         if (updates.description !== undefined) {
-            updates.description = String(updates.description).trim();
+            if (
+                typeof updates.description !== "string" ||
+                !updates.description.trim()
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Product description is required."
+                });
+            }
+
+            updates.description = updates.description.trim();
+        }
+
+        if (updates.category !== undefined) {
+            if (
+                typeof updates.category !== "string" ||
+                !updates.category.trim()
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Product category is required."
+                });
+            }
+
+            updates.category = updates.category.trim();
+        }
+
+        if (updates.image !== undefined &&
+            typeof updates.image !== "string") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid product image."
+            });
         }
 
         if (updates.price !== undefined) {
             updates.price = Number(updates.price);
 
-            if (!Number.isFinite(updates.price) || updates.price < 0) {
+            if (
+                !Number.isFinite(updates.price) ||
+                updates.price < 0
+            ) {
                 return res.status(400).json({
                     success: false,
                     message: "Invalid product price."
@@ -291,19 +367,17 @@ const updateProduct = async (req, res) => {
         if (updates.stock !== undefined) {
             updates.stock = Number(updates.stock);
 
-            if (!Number.isInteger(updates.stock) || updates.stock < 0) {
+            if (
+                !Number.isInteger(updates.stock) ||
+                updates.stock < 0
+            ) {
                 return res.status(400).json({
                     success: false,
                     message: "Invalid product stock."
                 });
             }
-        }
 
-        if (Object.keys(updates).length === 0) {
-            return res.status(400).json({
-                success: false,
-                message: "No product details provided."
-            });
+            updates.isAvailable = updates.stock > 0;
         }
 
         const product = await Product.findByIdAndUpdate(
@@ -333,7 +407,7 @@ const updateProduct = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Could not update product."
         });
     }
 };
@@ -341,8 +415,16 @@ const updateProduct = async (req, res) => {
 // =====================================
 // 7. DELETE PRODUCT
 // =====================================
+
 const deleteProduct = async (req, res) => {
     try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid product ID."
+            });
+        }
+
         const product = await Product.findByIdAndDelete(req.params.id);
 
         if (!product) {
@@ -362,14 +444,15 @@ const deleteProduct = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Could not delete product."
         });
     }
 };
 
 // =====================================
-// EXPORT ALL ADMIN FUNCTIONS
+// EXPORT ADMIN FUNCTIONS
 // =====================================
+
 module.exports = {
     getDashboardStats,
     getAllUsers,

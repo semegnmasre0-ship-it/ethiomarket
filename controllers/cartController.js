@@ -1,32 +1,41 @@
 
+const mongoose = require("mongoose");
 const Cart = require("../models/Cart");
 const Product = require("../models/Product");
 
-// ADD PRODUCT TO CART
+// =====================================
+// 1. ADD PRODUCT TO CART
+// =====================================
+
 exports.addToCart = async (req, res) => {
     try {
-        const { productId, quantity = 1 } = req.body;
+        const { productId } = req.body;
+        const quantity = Number(req.body.quantity ?? 1);
 
-        if (!productId || !Number.isInteger(quantity) || quantity < 1) {
+        if (
+            !mongoose.Types.ObjectId.isValid(productId) ||
+            !Number.isInteger(quantity) ||
+            quantity < 1
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Provide a valid product ID and quantity"
+                message: "Provide a valid product ID and quantity."
             });
         }
 
         const product = await Product.findById(productId);
 
-        if (!product || !product.isAvailable) {
+        if (!product || product.isAvailable === false) {
             return res.status(404).json({
                 success: false,
-                message: "Product not found or unavailable"
+                message: "Product not found or unavailable."
             });
         }
 
         if (product.stock < quantity) {
             return res.status(400).json({
                 success: false,
-                message: "Not enough stock available"
+                message: "Not enough stock available."
             });
         }
 
@@ -46,14 +55,16 @@ exports.addToCart = async (req, res) => {
         );
 
         if (existingItem) {
-            if (existingItem.quantity + quantity > product.stock) {
+            const newQuantity = existingItem.quantity + quantity;
+
+            if (newQuantity > product.stock) {
                 return res.status(400).json({
                     success: false,
-                    message: "Requested quantity exceeds available stock"
+                    message: "Requested quantity exceeds available stock."
                 });
             }
 
-            existingItem.quantity += quantity;
+            existingItem.quantity = newQuantity;
         } else {
             cart.items.push({
                 product: productId,
@@ -63,41 +74,49 @@ exports.addToCart = async (req, res) => {
 
         await cart.save();
 
-        res.status(200).json({
+        const updatedCart = await Cart.findById(cart._id)
+            .populate("items.product", "name price image stock");
+
+        return res.status(200).json({
             success: true,
-            message: "Product added to cart",
-            cart
+            message: "Product added to cart successfully.",
+            cart: updatedCart
         });
 
     } catch (error) {
         console.error("Add to cart error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
-            message: "Could not add product to cart"
+            message: "Could not add product to cart."
         });
     }
 };
 
 
-// VIEW SHOPPING CART
+// =====================================
+// 2. VIEW SHOPPING CART
+// =====================================
+
 exports.getCart = async (req, res) => {
     try {
         const cart = await Cart.findOne({
             customer: req.user._id
-        }).populate("items.product", "name price image stock");
+        }).populate("items.product", "name price image stock isAvailable");
 
         if (!cart) {
-            return res.json({
+            return res.status(200).json({
                 success: true,
                 cart: {
                     items: [],
-                    totalPrice: 0
+                    totalPrice: 0,
+                    totalItems: 0
                 }
             });
         }
 
         let totalPrice = 0;
+        let totalItems = 0;
 
         const items = cart.items
             .filter(item => item.product)
@@ -106,6 +125,7 @@ exports.getCart = async (req, res) => {
                     item.product.price * item.quantity;
 
                 totalPrice += subtotal;
+                totalItems += item.quantity;
 
                 return {
                     _id: item._id,
@@ -115,35 +135,44 @@ exports.getCart = async (req, res) => {
                 };
             });
 
-        res.json({
+        return res.status(200).json({
             success: true,
             cart: {
                 _id: cart._id,
                 items,
-                totalPrice
+                totalPrice,
+                totalItems
             }
         });
 
     } catch (error) {
         console.error("Get cart error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
-            message: "Could not retrieve cart"
+            message: "Could not retrieve cart."
         });
     }
 };
 
 
-// UPDATE PRODUCT QUANTITY
+// =====================================
+// 3. UPDATE PRODUCT QUANTITY
+// =====================================
+
 exports.updateCartItem = async (req, res) => {
     try {
-        const { quantity } = req.body;
+        const { itemId } = req.params;
+        const quantity = Number(req.body.quantity);
 
-        if (!Number.isInteger(quantity) || quantity < 1) {
+        if (
+            !mongoose.Types.ObjectId.isValid(itemId) ||
+            !Number.isInteger(quantity) ||
+            quantity < 1
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Quantity must be a positive whole number"
+                message: "Provide a valid cart item ID and quantity."
             });
         }
 
@@ -154,27 +183,31 @@ exports.updateCartItem = async (req, res) => {
         if (!cart) {
             return res.status(404).json({
                 success: false,
-                message: "Cart not found"
+                message: "Cart not found."
             });
         }
 
         const item = cart.items.find(
-            item => item._id.toString() === req.params.itemId
+            cartItem => cartItem._id.toString() === itemId
         );
 
         if (!item) {
             return res.status(404).json({
                 success: false,
-                message: "Cart item not found"
+                message: "Cart item not found."
             });
         }
 
         const product = await Product.findById(item.product);
 
-        if (!product || quantity > product.stock) {
+        if (
+            !product ||
+            product.isAvailable === false ||
+            quantity > product.stock
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Requested quantity is unavailable"
+                message: "Requested quantity is unavailable."
             });
         }
 
@@ -182,26 +215,41 @@ exports.updateCartItem = async (req, res) => {
 
         await cart.save();
 
-        res.json({
+        const updatedCart = await Cart.findById(cart._id)
+            .populate("items.product", "name price image stock");
+
+        return res.status(200).json({
             success: true,
-            message: "Cart quantity updated",
-            cart
+            message: "Cart quantity updated successfully.",
+            cart: updatedCart
         });
 
     } catch (error) {
         console.error("Update cart error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
-            message: "Could not update cart"
+            message: "Could not update cart."
         });
     }
 };
 
 
-// REMOVE PRODUCT FROM CART
+// =====================================
+// 4. REMOVE PRODUCT FROM CART
+// =====================================
+
 exports.removeFromCart = async (req, res) => {
     try {
+        const { itemId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(itemId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid cart item ID."
+            });
+        }
+
         const cart = await Cart.findOne({
             customer: req.user._id
         });
@@ -209,28 +257,40 @@ exports.removeFromCart = async (req, res) => {
         if (!cart) {
             return res.status(404).json({
                 success: false,
-                message: "Cart not found"
+                message: "Cart not found."
             });
         }
 
+        const originalLength = cart.items.length;
+
         cart.items = cart.items.filter(
-            item => item._id.toString() !== req.params.itemId
+            item => item._id.toString() !== itemId
         );
+
+        if (cart.items.length === originalLength) {
+            return res.status(404).json({
+                success: false,
+                message: "Cart item not found."
+            });
+        }
 
         await cart.save();
 
-        res.json({
+        const updatedCart = await Cart.findById(cart._id)
+            .populate("items.product", "name price image stock");
+
+        return res.status(200).json({
             success: true,
-            message: "Product removed from cart",
-            cart
+            message: "Product removed from cart successfully.",
+            cart: updatedCart
         });
 
     } catch (error) {
         console.error("Remove cart item error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
-            message: "Could not remove product"
+            message: "Could not remove product."
         });
     }
 };

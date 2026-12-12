@@ -7,10 +7,14 @@ const {
     login
 } = require("../controllers/authController");
 
-// Customer and seller registration
+// =====================================
+// PUBLIC AUTHENTICATION ROUTES
+// =====================================
+
+// Register customer or seller
 router.post("/register", register);
 
-// User login
+// Login customer, seller, or existing admin
 router.post("/login", login);
 
 module.exports = router;
