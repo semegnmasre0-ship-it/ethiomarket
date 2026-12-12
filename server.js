@@ -20,7 +20,7 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve frontend files using the correct absolute path
+// Serve frontend files
 app.use(express.static(path.join(__dirname, "public")));
 
 // Home route
@@ -56,16 +56,16 @@ const startServer = async () => {
     try {
         await connectDB();
 
-        const PORT = 5001;
+        const PORT = process.env.PORT || 5001;
 
-        app.listen(PORT, () => {
+        app.listen(PORT, "0.0.0.0", () => {
             console.log("--------------------------------");
             console.log("ETHIOMARKET SERVER STARTED");
             console.log("--------------------------------");
-            console.log(`Website: http://localhost:${PORT}`);
-            console.log(`API Test: http://localhost:${PORT}/api/test`);
-            console.log(`Products: http://localhost:${PORT}/api/products`);
-            console.log(`Admin: http://localhost:${PORT}/admin.html`);
+            console.log(`Port: ${PORT}`);
+            console.log(`API Test: /api/test`);
+            console.log(`Products: /api/products`);
+            console.log(`Admin: /admin.html`);
             console.log("--------------------------------");
         });
 
