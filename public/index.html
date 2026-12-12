@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="EthioMarket - Your trusted online shopping platform in Ethiopia.">
+    <meta name="description" content="EthioMarket - Your online shopping marketplace in Ethiopia.">
     <title>EthioMarket | Online Shopping in Ethiopia</title>
 
     <style>
@@ -80,13 +80,12 @@
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 25px;
+            gap: 22px;
         }
 
         .nav-links a {
-            font-weight: 600;
             font-size: 14px;
-            transition: 0.3s;
+            font-weight: 600;
         }
 
         .nav-links a:hover {
@@ -104,15 +103,15 @@
             display: none;
             background: none;
             border: none;
-            font-size: 28px;
             color: var(--green);
+            font-size: 28px;
         }
 
         /* HERO */
         .hero {
             background: linear-gradient(120deg, #075c36, #10965a);
             color: white;
-            padding: 90px 0;
+            padding: 85px 0;
         }
 
         .hero-content {
@@ -135,7 +134,7 @@
         .hero p {
             font-size: 17px;
             max-width: 550px;
-            margin-bottom: 28px;
+            margin-bottom: 25px;
             color: #e8f5ed;
         }
 
@@ -147,11 +146,10 @@
 
         .btn {
             display: inline-block;
-            border: none;
             padding: 13px 23px;
             border-radius: 7px;
             font-weight: 700;
-            transition: 0.3s;
+            border: none;
         }
 
         .btn-gold {
@@ -165,8 +163,8 @@
         }
 
         .btn:hover {
-            transform: translateY(-3px);
             opacity: 0.9;
+            transform: translateY(-2px);
         }
 
         .hero-card {
@@ -177,8 +175,8 @@
             text-align: center;
         }
 
-        .hero-card .shopping-icon {
-            font-size: 100px;
+        .shopping-icon {
+            font-size: 90px;
         }
 
         .hero-card h2 {
@@ -188,8 +186,8 @@
 
         /* BENEFITS */
         .benefits {
-            padding: 45px 0;
             background: var(--light);
+            padding: 45px 0;
         }
 
         .benefit-grid {
@@ -205,12 +203,11 @@
 
         .benefit-icon {
             font-size: 35px;
-            margin-bottom: 10px;
         }
 
         .benefit h3 {
-            margin-bottom: 5px;
             color: var(--green);
+            margin: 8px 0;
         }
 
         .benefit p {
@@ -228,9 +225,10 @@
             margin-bottom: 35px;
         }
 
-        .section-heading span {
+        .section-heading span,
+        .developer-label {
             color: var(--green);
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 800;
             letter-spacing: 2px;
         }
@@ -308,20 +306,19 @@
         }
 
         .product-info h3 {
-            font-size: 17px;
             margin-bottom: 7px;
         }
 
         .product-description {
-            font-size: 13px;
             color: var(--gray);
+            font-size: 13px;
             min-height: 40px;
         }
 
         .product-price {
             color: var(--green);
-            font-weight: 800;
             font-size: 19px;
+            font-weight: 800;
             margin: 12px 0;
         }
 
@@ -402,18 +399,9 @@
             margin-bottom: 18px;
         }
 
-        .developer-label {
-            display: inline-block;
-            color: var(--green);
-            font-weight: 800;
-            letter-spacing: 2px;
-            font-size: 12px;
-            margin-bottom: 10px;
-        }
-
         .developer-content h2 {
             font-size: 32px;
-            margin-bottom: 8px;
+            margin: 8px 0;
         }
 
         .developer-content h3 {
@@ -437,15 +425,7 @@
             font-weight: 700;
         }
 
-        .developer-link:hover {
-            background: var(--dark-green);
-        }
-
         /* CONTACT */
-        .contact-section {
-            background: white;
-        }
-
         .contact-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -459,14 +439,13 @@
             text-align: center;
         }
 
-        .contact-card .contact-icon {
+        .contact-icon {
             font-size: 32px;
-            margin-bottom: 10px;
         }
 
         .contact-card h3 {
             color: var(--green);
-            margin-bottom: 8px;
+            margin: 8px 0;
         }
 
         .contact-card p {
@@ -484,8 +463,8 @@
 
         footer .logo {
             color: white;
-            margin-bottom: 10px;
             display: inline-block;
+            margin-bottom: 10px;
         }
 
         footer p {
@@ -506,22 +485,19 @@
             color: var(--gold);
         }
 
-        /* MOBILE */
+        /* RESPONSIVE */
         @media (max-width: 850px) {
             .product-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
 
-            .hero-content {
+            .hero-content,
+            .about-content {
                 grid-template-columns: 1fr;
             }
 
             .hero-card {
                 display: none;
-            }
-
-            .about-content {
-                grid-template-columns: 1fr;
             }
         }
 
@@ -553,12 +529,13 @@
             }
 
             .benefit-grid,
-            .contact-grid {
+            .contact-grid,
+            .product-grid {
                 grid-template-columns: 1fr;
             }
 
             .hero {
-                padding: 65px 0;
+                padding: 60px 0;
             }
 
             .hero h1 {
@@ -567,10 +544,6 @@
 
             .section {
                 padding: 55px 0;
-            }
-
-            .product-grid {
-                grid-template-columns: 1fr;
             }
 
             .product-search {
@@ -623,9 +596,7 @@
         <div class="container hero-content">
 
             <div>
-                <h1>
-                    Welcome to <span>EthioMarket</span>
-                </h1>
+                <h1>Welcome to <span>EthioMarket</span></h1>
 
                 <p>
                     Discover products, shop conveniently, and enjoy
@@ -744,7 +715,7 @@
         </div>
     </section>
 
-    <!-- DEVELOPER SECTION -->
+    <!-- DEVELOPER -->
     <section class="developer-section" id="developer">
         <div class="container">
 
@@ -792,7 +763,7 @@
     </section>
 
     <!-- CONTACT -->
-    <section class="section contact-section" id="contact">
+    <section class="section" id="contact">
         <div class="container">
 
             <div class="section-heading">
@@ -878,11 +849,6 @@
             const isOpen = navLinks.classList.toggle("active");
 
             menuToggle.setAttribute("aria-expanded", String(isOpen));
-            menuToggle.setAttribute(
-                "aria-label",
-                isOpen ? "Close navigation menu" : "Open navigation menu"
-            );
-
             menuToggle.textContent = isOpen ? "✕" : "☰";
         });
 
@@ -890,7 +856,6 @@
             link.addEventListener("click", function () {
                 navLinks.classList.remove("active");
                 menuToggle.setAttribute("aria-expanded", "false");
-                menuToggle.setAttribute("aria-label", "Open navigation menu");
                 menuToggle.textContent = "☰";
             });
         });
@@ -906,22 +871,7 @@
 
         let allProducts = [];
 
-        // SAFE HTML TEXT
-        function escapeHTML(value) {
-            return String(value ?? "").replace(/[&<>"']/g, function (char) {
-                const entities = {
-                    "&": "&amp;",
-                    "<": "&lt;",
-                    ">": "&gt;",
-                    '"': "&quot;",
-                    "'": "&#39;"
-                };
-
-                return entities[char];
-            });
-        }
-
-        // LOAD PRODUCTS FROM BACKEND
+        // LOAD PRODUCTS
         async function loadProducts() {
             productGrid.innerHTML =
                 '<p class="loading-message">Loading products...</p>';
@@ -950,67 +900,70 @@
 
                 productGrid.innerHTML =
                     '<p class="empty-message">' +
-                    'Unable to load products right now. Please try again later.' +
+                    'Unable to load products. Please try again later.' +
                     '</p>';
             }
         }
 
         // DISPLAY PRODUCTS
         function displayProducts(products) {
+            productGrid.innerHTML = "";
+
             if (!products || products.length === 0) {
                 productGrid.innerHTML =
                     '<p class="empty-message">No products found.</p>';
                 return;
             }
 
-            productGrid.innerHTML = products.map(function (product) {
-                const id = product._id || product.id;
+            products.forEach(function (product) {
+                const card = document.createElement("article");
+                card.className = "product-card";
 
-                const name = escapeHTML(product.name || "Product");
+                const image = document.createElement("img");
+                image.src = product.image || "/images/images.jpg";
+                image.alt = product.name || "Product";
+                image.loading = "lazy";
 
-                const description = escapeHTML(
-                    product.description || "Discover this product."
-                );
+                image.onerror = function () {
+                    image.onerror = null;
+                    image.src = "/images/images.jpg";
+                };
 
-                const price = Number(product.price || 0);
+                const info = document.createElement("div");
+                info.className = "product-info";
 
-                const image = product.image
-                    ? escapeHTML(product.image)
-                    : "/images/images.jpg";
+                const name = document.createElement("h3");
+                name.textContent = product.name || "Product";
 
-                const productUrl = id
-                    ? "/product-details.html?id=" + encodeURIComponent(id)
+                const description = document.createElement("p");
+                description.className = "product-description";
+                description.textContent =
+                    product.description || "Discover this product.";
+
+                const price = document.createElement("div");
+                price.className = "product-price";
+
+                const numericPrice = Number(product.price);
+
+                price.textContent = Number.isFinite(numericPrice)
+                    ? numericPrice.toLocaleString("en-US") + " ETB"
+                    : "Contact us";
+
+                const link = document.createElement("a");
+                link.className = "product-button";
+                link.textContent = "View Product";
+
+                const productId = product._id || product.id;
+
+                link.href = productId
+                    ? "/product-details.html?id=" +
+                      encodeURIComponent(productId)
                     : "#products";
 
-                return `
-                    <article class="product-card">
-
-                        <img
-                            src="${image}"
-                            alt="${name}"
-                            loading="lazy"
-                            onerror="this.onerror=null;this.src='/images/images.jpg';">
-
-                        <div class="product-info">
-
-                            <h3>${name}</h3>
-
-                            <p class="product-description">
-                                ${description}
-                            </p>
-
-                            <div class="product-price">
-                                ${price.toLocaleString("en-US")} ETB
-                            </div>
-
-                            <a href="${productUrl}" class="product-button">
-                                View Product
-                            </a>
-
-                        </div>
-                    </article>
-                `;
-            }).join("");
+                info.append(name, description, price, link);
+                card.append(image, info);
+                productGrid.appendChild(card);
+            });
         }
 
         // SEARCH PRODUCTS
@@ -1019,12 +972,10 @@
 
             const filteredProducts = allProducts.filter(function (product) {
                 const name = String(product.name || "").toLowerCase();
-                const description = String(
-                    product.description || ""
-                ).toLowerCase();
-                const category = String(
-                    product.category || ""
-                ).toLowerCase();
+                const description =
+                    String(product.description || "").toLowerCase();
+                const category =
+                    String(product.category || "").toLowerCase();
 
                 return (
                     name.includes(searchTerm) ||
@@ -1037,7 +988,6 @@
         }
 
         searchButton.addEventListener("click", searchProducts);
-
         searchInput.addEventListener("input", searchProducts);
 
         searchInput.addEventListener("keydown", function (event) {
@@ -1046,7 +996,7 @@
             }
         });
 
-        // START
+        // START HOMEPAGE
         loadProducts();
     </script>
 
