@@ -1,37 +1,38 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="EthioMarket - Shop online in Ethiopia.">
-    <title>EthioMarket | Online Shopping</title>
-
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <meta name="description" content="EthioMarket - Your trusted online shopping platform in Ethiopia.">
+    <title>EthioMarket | Online Shopping in Ethiopia</title>
 
     <style>
         :root {
-            --green: #138344;
-            --dark-green: #07552c;
-            --gold: #eab308;
-            --dark: #14251b;
+            --green: #087a45;
+            --dark-green: #075c36;
+            --gold: #e5ad35;
             --light: #f5f8f5;
+            --dark: #202b25;
             --white: #ffffff;
-            --gray: #64748b;
+            --gray: #68746d;
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+        }
+
+        html {
             scroll-behavior: smooth;
         }
 
         body {
-            font-family: Arial, sans-serif;
-            background: var(--light);
+            font-family: Arial, Helvetica, sans-serif;
             color: var(--dark);
+            background: var(--white);
+            line-height: 1.6;
         }
 
         a {
@@ -44,30 +45,32 @@
             font-family: inherit;
         }
 
-        /* NAVIGATION */
+        .container {
+            width: min(1150px, 92%);
+            margin: auto;
+        }
+
+        /* HEADER */
         header {
-            background: white;
+            background: var(--white);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
             position: sticky;
             top: 0;
             z-index: 1000;
-            box-shadow: 0 2px 12px rgba(0,0,0,.07);
         }
 
         .navbar {
-            max-width: 1200px;
-            margin: auto;
             min-height: 75px;
-            padding: 15px 25px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
             gap: 20px;
         }
 
         .logo {
-            font-size: 26px;
-            font-weight: 800;
             color: var(--green);
+            font-size: 27px;
+            font-weight: 800;
         }
 
         .logo span {
@@ -77,75 +80,50 @@
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 22px;
-            list-style: none;
+            gap: 25px;
         }
 
         .nav-links a {
             font-weight: 600;
             font-size: 14px;
-            transition: .3s;
+            transition: 0.3s;
         }
 
         .nav-links a:hover {
             color: var(--green);
         }
 
-        .nav-actions {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-
-        .nav-btn {
+        .nav-button {
             background: var(--green);
-            color: white;
-            border: none;
-            padding: 11px 17px;
+            color: white !important;
+            padding: 10px 18px;
             border-radius: 7px;
-            font-weight: bold;
         }
 
-        .cart-btn {
-            color: var(--green);
-            font-size: 21px;
-            position: relative;
-        }
-
-        .mobile-menu {
+        .menu-toggle {
             display: none;
-            border: none;
             background: none;
-            font-size: 24px;
+            border: none;
+            font-size: 28px;
             color: var(--green);
         }
 
         /* HERO */
         .hero {
-            min-height: 530px;
-            background:
-                linear-gradient(90deg, rgba(3,45,24,.94), rgba(5,65,34,.72)),
-                url("https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1600")
-                center/cover;
-            display: flex;
-            align-items: center;
-            padding: 70px 8%;
+            background: linear-gradient(120deg, #075c36, #10965a);
             color: white;
+            padding: 90px 0;
         }
 
         .hero-content {
-            max-width: 650px;
-        }
-
-        .hero-tag {
-            color: var(--gold);
-            font-weight: bold;
-            letter-spacing: 3px;
-            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            align-items: center;
+            gap: 40px;
         }
 
         .hero h1 {
-            font-size: clamp(38px, 6vw, 65px);
+            font-size: clamp(35px, 5vw, 58px);
             line-height: 1.15;
             margin-bottom: 20px;
         }
@@ -156,52 +134,83 @@
 
         .hero p {
             font-size: 17px;
-            line-height: 1.8;
-            margin-bottom: 30px;
-            color: #e2e8f0;
+            max-width: 550px;
+            margin-bottom: 28px;
+            color: #e8f5ed;
         }
 
-        .primary-btn {
+        .hero-buttons {
+            display: flex;
+            gap: 13px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
             display: inline-block;
-            background: var(--gold);
-            color: #17220f;
-            padding: 15px 28px;
-            border-radius: 7px;
-            font-weight: bold;
             border: none;
+            padding: 13px 23px;
+            border-radius: 7px;
+            font-weight: 700;
+            transition: 0.3s;
         }
 
-        .primary-btn:hover {
-            background: #facc15;
-            transform: translateY(-2px);
+        .btn-gold {
+            background: var(--gold);
+            color: #252525;
+        }
+
+        .btn-white {
+            background: white;
+            color: var(--green);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            opacity: 0.9;
+        }
+
+        .hero-card {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 18px;
+            padding: 35px;
+            text-align: center;
+        }
+
+        .hero-card .shopping-icon {
+            font-size: 100px;
+        }
+
+        .hero-card h2 {
+            color: var(--gold);
+            margin-top: 12px;
         }
 
         /* BENEFITS */
         .benefits {
-            max-width: 1200px;
-            margin: 35px auto;
-            padding: 0 20px;
+            padding: 45px 0;
+            background: var(--light);
+        }
+
+        .benefit-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 20px;
         }
 
         .benefit {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
             text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,.04);
+            padding: 20px;
         }
 
-        .benefit i {
-            color: var(--green);
-            font-size: 28px;
-            margin-bottom: 13px;
+        .benefit-icon {
+            font-size: 35px;
+            margin-bottom: 10px;
         }
 
         .benefit h3 {
-            margin-bottom: 8px;
+            margin-bottom: 5px;
+            color: var(--green);
         }
 
         .benefit p {
@@ -211,9 +220,7 @@
 
         /* GENERAL SECTIONS */
         .section {
-            max-width: 1200px;
-            margin: auto;
-            padding: 65px 25px;
+            padding: 75px 0;
         }
 
         .section-heading {
@@ -223,51 +230,57 @@
 
         .section-heading span {
             color: var(--green);
-            font-weight: bold;
-            letter-spacing: 2px;
             font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 2px;
         }
 
         .section-heading h2 {
             font-size: 34px;
-            margin: 12px 0;
+            margin-top: 8px;
         }
 
         .section-heading p {
             color: var(--gray);
-            line-height: 1.7;
-        }
-
-        /* SEARCH */
-        .search-container {
-            max-width: 550px;
-            margin: 0 auto 30px;
-            display: flex;
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .search-container input {
-            flex: 1;
-            padding: 14px;
-            border: none;
-            outline: none;
-            min-width: 0;
-        }
-
-        .search-container button {
-            background: var(--green);
-            color: white;
-            border: none;
-            padding: 0 22px;
+            margin-top: 8px;
         }
 
         /* PRODUCTS */
-        .products-grid {
+        .products-section {
+            background: #fafcfb;
+        }
+
+        .product-search {
+            max-width: 550px;
+            margin: 0 auto 30px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .product-search input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #dce5df;
+            border-radius: 7px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .product-search input:focus {
+            border-color: var(--green);
+        }
+
+        .product-search button {
+            padding: 0 20px;
+            background: var(--green);
+            color: white;
+            border: none;
+            border-radius: 7px;
+        }
+
+        .product-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            grid-template-columns: repeat(4, 1fr);
             gap: 22px;
         }
 
@@ -275,8 +288,8 @@
             background: white;
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 5px 20px rgba(0,0,0,.06);
-            transition: .3s;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+            transition: 0.3s;
         }
 
         .product-card:hover {
@@ -285,373 +298,291 @@
 
         .product-card img {
             width: 100%;
-            height: 320px;
-            object-fit: contain;
-            background: #ffffff;
-            display: block;
-            padding: 10px;
+            height: 210px;
+            object-fit: cover;
+            background: #edf2ee;
         }
 
         .product-info {
-            padding: 18px;
+            padding: 17px;
         }
 
         .product-info h3 {
-            margin-bottom: 9px;
+            font-size: 17px;
+            margin-bottom: 7px;
         }
 
-        .product-info p {
+        .product-description {
+            font-size: 13px;
             color: var(--gray);
-            font-size: 14px;
-            line-height: 1.5;
+            min-height: 40px;
         }
 
         .product-price {
             color: var(--green);
-            font-size: 21px;
-            font-weight: bold;
-            margin: 15px 0;
+            font-weight: 800;
+            font-size: 19px;
+            margin: 12px 0;
         }
 
-        .product-card button {
-            width: 100%;
+        .product-button {
+            display: block;
+            text-align: center;
             background: var(--green);
             color: white;
-            padding: 12px;
-            border: none;
+            padding: 10px;
             border-radius: 6px;
-            font-weight: bold;
+            font-weight: 700;
         }
 
-        .product-card button:hover {
+        .product-button:hover {
             background: var(--dark-green);
         }
 
-        .message {
+        .loading-message,
+        .empty-message {
             text-align: center;
-            padding: 30px;
             color: var(--gray);
-            grid-column: 1/-1;
+            padding: 30px;
+            grid-column: 1 / -1;
         }
 
         /* ABOUT */
-        .about-section {
-            background: white;
-        }
-
         .about-content {
-            max-width: 1100px;
-            margin: auto;
-            padding: 75px 25px;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 45px;
             align-items: center;
+            gap: 45px;
         }
 
-        .about-image img {
-            width: 100%;
-            height: 360px;
-            object-fit: cover;
-            border-radius: 15px;
+        .about-content h2 {
+            font-size: 34px;
+            margin-bottom: 18px;
         }
 
-        .about-text span {
-            color: var(--green);
-            font-weight: bold;
-            letter-spacing: 2px;
-        }
-
-        .about-text h2 {
-            font-size: 36px;
-            margin: 15px 0;
-        }
-
-        .about-text p {
+        .about-content p {
             color: var(--gray);
-            line-height: 1.9;
             margin-bottom: 15px;
         }
 
-        .about-points {
-            margin-top: 20px;
-            list-style: none;
+        .about-highlight {
+            background: var(--light);
+            border-left: 5px solid var(--gold);
+            padding: 30px;
+            border-radius: 10px;
         }
 
-        .about-points li {
-            margin: 13px 0;
-            font-weight: bold;
-        }
-
-        .about-points i {
+        .about-highlight h3 {
             color: var(--green);
-            margin-right: 9px;
+            margin-bottom: 10px;
         }
 
         /* DEVELOPER */
         .developer-section {
-            padding: 75px 8%;
-            background: #f8fafc;
+            background: var(--light);
+            padding: 75px 0;
         }
 
-        .developer-container {
-            max-width: 1100px;
+        .developer-content {
+            max-width: 750px;
             margin: auto;
-            display: flex;
-            align-items: center;
-            gap: 45px;
-            flex-wrap: wrap;
+            text-align: center;
+            background: white;
+            padding: 40px 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
         }
 
-        .developer-image {
-            flex: 1 1 300px;
-        }
-
-        .developer-image img {
-            width: 100%;
-            max-width: 420px;
-            height: 460px;
+        .developer-photo {
+            width: 125px;
+            height: 125px;
+            border-radius: 50%;
             object-fit: cover;
-            border-radius: 18px;
-            box-shadow: 0 12px 35px rgba(0,0,0,.12);
-        }
-
-        .developer-info {
-            flex: 1 1 350px;
+            border: 4px solid var(--gold);
+            margin-bottom: 18px;
         }
 
         .developer-label {
+            display: inline-block;
             color: var(--green);
-            font-weight: bold;
+            font-weight: 800;
             letter-spacing: 2px;
+            font-size: 12px;
+            margin-bottom: 10px;
         }
 
-        .developer-info h2 {
+        .developer-content h2 {
             font-size: 32px;
-            margin: 12px 0;
+            margin-bottom: 8px;
         }
 
-        .developer-info h3 {
-            font-size: 25px;
+        .developer-content h3 {
             color: var(--green);
-            margin-bottom: 15px;
-        }
-
-        .developer-info p {
-            line-height: 1.8;
-            color: #475569;
-            margin-bottom: 12px;
-        }
-
-        .developer-skills {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 9px;
-            margin: 20px 0;
-        }
-
-        .developer-skills span {
-            background: #dcfce7;
-            color: #166534;
-            padding: 8px 13px;
-            border-radius: 20px;
-            font-size: 13px;
-        }
-
-        .developer-role {
-            font-weight: bold;
-            color: var(--dark) !important;
-        }
-
-        .developer-social {
-            margin-top: 25px;
-        }
-
-        .developer-social h4 {
-            margin-bottom: 15px;
-        }
-
-        .social-icons {
-            display: flex;
-            gap: 15px;
-        }
-
-        .social-link {
-            width: 48px;
-            height: 48px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: white;
-            color: var(--green);
-            border: 1px solid #e2e8f0;
             font-size: 23px;
-            transition: .3s;
+            margin-bottom: 15px;
         }
 
-        .social-link:hover {
+        .developer-content p {
+            color: var(--gray);
+            margin-bottom: 15px;
+        }
+
+        .developer-link {
+            display: inline-block;
+            margin-top: 12px;
+            background: var(--green);
             color: white;
-            transform: translateY(-5px);
+            padding: 12px 22px;
+            border-radius: 7px;
+            font-weight: 700;
         }
 
-        .telegram:hover { background: #229ED9; }
-        .email:hover { background: #ea4335; }
-        .github:hover { background: #171717; }
+        .developer-link:hover {
+            background: var(--dark-green);
+        }
 
         /* CONTACT */
         .contact-section {
             background: white;
         }
 
-        .contact-container {
-            max-width: 1050px;
-            margin: auto;
-            padding: 65px 25px;
-        }
-
         .contact-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 20px;
-            margin-top: 35px;
         }
 
         .contact-card {
-            text-align: center;
-            padding: 30px 15px;
             background: var(--light);
-            border-radius: 12px;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
         }
 
-        .contact-card i {
-            font-size: 30px;
-            color: var(--green);
-            margin-bottom: 15px;
-        }
-
-        .contact-card h3 {
+        .contact-card .contact-icon {
+            font-size: 32px;
             margin-bottom: 10px;
         }
 
-        .contact-card p,
-        .contact-card a {
+        .contact-card h3 {
+            color: var(--green);
+            margin-bottom: 8px;
+        }
+
+        .contact-card p {
             color: var(--gray);
-            font-size: 14px;
             overflow-wrap: anywhere;
         }
 
         /* FOOTER */
         footer {
-            background: #092b19;
+            background: #102d20;
             color: white;
-            padding: 45px 25px 20px;
+            padding: 35px 0;
+            text-align: center;
         }
 
-        .footer-content {
-            max-width: 1150px;
-            margin: auto;
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr;
-            gap: 35px;
+        footer .logo {
+            color: white;
+            margin-bottom: 10px;
+            display: inline-block;
         }
 
-        .footer-content h3 {
-            margin-bottom: 17px;
-            color: var(--gold);
-        }
-
-        .footer-content p {
-            color: #cbd5e1;
-            line-height: 1.8;
+        footer p {
+            color: #cbd9d0;
             font-size: 14px;
+            margin: 6px 0;
         }
 
         .footer-links {
-            list-style: none;
-        }
-
-        .footer-links li {
-            margin: 12px 0;
-            color: #cbd5e1;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 18px 0;
         }
 
         .footer-links a:hover {
             color: var(--gold);
         }
 
-        .copyright {
-            max-width: 1150px;
-            margin: 35px auto 0;
-            padding-top: 20px;
-            border-top: 1px solid #355341;
-            text-align: center;
-            color: #cbd5e1;
-            font-size: 13px;
+        /* MOBILE */
+        @media (max-width: 850px) {
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero-content {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-card {
+                display: none;
+            }
+
+            .about-content {
+                grid-template-columns: 1fr;
+            }
         }
 
-        /* RESPONSIVE */
-        @media(max-width: 850px) {
+        @media (max-width: 650px) {
+            .menu-toggle {
+                display: block;
+            }
+
             .nav-links {
                 display: none;
                 position: absolute;
                 top: 75px;
                 left: 0;
-                right: 0;
+                width: 100%;
                 background: white;
                 padding: 20px;
                 flex-direction: column;
-                box-shadow: 0 8px 15px rgba(0,0,0,.08);
+                align-items: stretch;
+                gap: 18px;
+                box-shadow: 0 8px 12px rgba(0,0,0,0.08);
             }
 
             .nav-links.active {
                 display: flex;
             }
 
-            .mobile-menu {
-                display: block;
+            .nav-links a {
+                text-align: center;
             }
 
-            .about-content {
-                grid-template-columns: 1fr;
-            }
-
-            .footer-content {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-
-        @media(max-width: 600px) {
-            .hero {
-                min-height: 460px;
-                padding: 55px 7%;
-            }
-
-            .benefits {
-                grid-template-columns: 1fr;
-            }
-
+            .benefit-grid,
             .contact-grid {
                 grid-template-columns: 1fr;
             }
 
-            .developer-container {
-                flex-direction: column;
-                align-items: stretch;
+            .hero {
+                padding: 65px 0;
             }
 
-            .developer-image img {
-                height: auto;
-                max-height: 460px;
+            .hero h1 {
+                font-size: 38px;
             }
 
-            .footer-content {
+            .section {
+                padding: 55px 0;
+            }
+
+            .product-grid {
                 grid-template-columns: 1fr;
             }
 
-            .nav-btn {
-                padding: 9px 11px;
-                font-size: 12px;
+            .product-search {
+                flex-direction: column;
+            }
+
+            .product-search button {
+                padding: 13px;
+            }
+
+            .developer-content {
+                padding: 30px 20px;
             }
         }
     </style>
@@ -659,440 +590,465 @@
 
 <body>
 
-<header>
-    <nav class="navbar">
-        <a href="#" class="logo">Ethio<span>Market</span></a>
+    <!-- HEADER -->
+    <header>
+        <div class="container navbar">
 
-        <ul class="nav-links" id="navLinks">
-            <li><a href="#home">Home</a></li>
-            <li><a href="#products">Products</a></li>
-            <li><a href="#about">About Us</a></li>
-            <li><a href="#developer">Developer</a></li>
-            <li><a href="#contact">Contact</a></li>
-        </ul>
-
-        <div class="nav-actions">
-            <a href="/cart.html" class="cart-btn" aria-label="Shopping cart">
-                <i class="fa-solid fa-cart-shopping"></i>
+            <a href="#home" class="logo">
+                Ethio<span>Market</span>
             </a>
 
-            <a href="/auth.html" class="nav-btn">Login / Register</a>
-
-            <button class="mobile-menu" id="menuBtn" aria-label="Open menu">
-                <i class="fa-solid fa-bars"></i>
+            <button class="menu-toggle"
+                    id="menuToggle"
+                    aria-label="Open navigation menu"
+                    aria-expanded="false">
+                ☰
             </button>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="#home">Home</a>
+                <a href="#products">Products</a>
+                <a href="#about">About</a>
+                <a href="#developer">Developer</a>
+                <a href="#contact">Contact</a>
+                <a href="/auth.html" class="nav-button">Login / Register</a>
+                <a href="/cart.html">My Cart</a>
+            </nav>
+
         </div>
-    </nav>
-</header>
+    </header>
 
-<section class="hero" id="home">
-    <div class="hero-content">
-        <div class="hero-tag">WELCOME TO ETHIOMARKET</div>
-        <h1>Discover More.<br>Shop <span>Smarter.</span></h1>
-        <p>
-            Your online shopping destination. Discover products,
-            explore great choices and enjoy a convenient shopping
-            experience with EthioMarket.
-        </p>
-        <a href="#products" class="primary-btn">
-            Explore Products <i class="fa-solid fa-arrow-right"></i>
-        </a>
-    </div>
-</section>
+    <!-- HERO -->
+    <section class="hero" id="home">
+        <div class="container hero-content">
 
-<section class="benefits">
-    <div class="benefit">
-        <i class="fa-solid fa-bag-shopping"></i>
-        <h3>Easy Shopping</h3>
-        <p>Explore products conveniently online.</p>
-    </div>
+            <div>
+                <h1>
+                    Welcome to <span>EthioMarket</span>
+                </h1>
 
-    <div class="benefit">
-        <i class="fa-solid fa-shield-halved"></i>
-        <h3>Account Security</h3>
-        <p>Sign in to access your shopping account.</p>
-    </div>
+                <p>
+                    Discover products, shop conveniently, and enjoy
+                    a simple online shopping experience in Ethiopia.
+                </p>
 
-    <div class="benefit">
-        <i class="fa-solid fa-headset"></i>
-        <h3>Customer Support</h3>
-        <p>Contact us when you need assistance.</p>
-    </div>
-</section>
-
-<section class="section" id="products">
-    <div class="section-heading">
-        <span>OUR COLLECTION</span>
-        <h2>Explore Products</h2>
-        <p>Find something you love at EthioMarket.</p>
-    </div>
-
-    <div class="search-container">
-        <input type="text" id="searchInput" placeholder="Search products...">
-        <button id="searchBtn" aria-label="Search">
-            <i class="fa-solid fa-search"></i>
-        </button>
-    </div>
-
-    <div class="products-grid" id="productsGrid">
-        <div class="message">Loading products...</div>
-    </div>
-</section>
-
-<section class="about-section" id="about">
-    <div class="about-content">
-        <div class="about-image">
-            <img
-                src="https://images.unsplash.com/photo-1556740758-90de374c12ad?w=900"
-                alt="Online shopping experience">
-        </div>
-
-        <div class="about-text">
-            <span>WHO WE ARE</span>
-            <h2>About EthioMarket</h2>
-
-            <p>
-                EthioMarket is an online shopping platform designed
-                to make discovering and purchasing products easier.
-            </p>
-
-            <p>
-                Our goal is to provide customers with a convenient
-                place to explore products, manage their shopping
-                carts and place orders online.
-            </p>
-
-            <ul class="about-points">
-                <li><i class="fa-solid fa-circle-check"></i> Convenient online shopping</li>
-                <li><i class="fa-solid fa-circle-check"></i> Simple customer experience</li>
-                <li><i class="fa-solid fa-circle-check"></i> Easy product discovery</li>
-            </ul>
-        </div>
-    </div>
-</section>
-
-<section class="developer-section" id="developer">
-    <div class="section-heading">
-        <span>THE PERSON BEHIND ETHIOMARKET</span>
-        <h2>Meet the Developer</h2>
-    </div>
-
-    <div class="developer-container">
-        <div class="developer-image">
-            <img src="/images/sem.jpg"
-                alt="Semagn Masre - EthioMarket Developer">
-        </div>
-
-        <div class="developer-info">
-            <span class="developer-label">MEET THE DEVELOPER</span>
-            <h2>About the Developer</h2>
-            <h3>Semagn Masre</h3>
-
-            <p>
-                I am a Computer Science student at Debre Berhan
-                University and the founder and developer of EthioMarket.
-            </p>
-
-            <p>
-                My passion is building useful digital solutions
-                that make everyday activities easier. EthioMarket
-                is one of my projects, created to provide a
-                convenient online shopping experience.
-            </p>
-
-            <div class="developer-skills">
-                <span>HTML</span>
-                <span>CSS</span>
-                <span>JavaScript</span>
-                <span>Node.js</span>
-                <span>Express.js</span>
-                <span>MongoDB</span>
-            </div>
-
-            <p class="developer-role">
-                Founder & Full-Stack Developer — EthioMarket
-            </p>
-
-            <div class="developer-social">
-                <h4>Connect With Me</h4>
-
-                <div class="social-icons">
-                    <a href="https://t.me/comptem45"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="social-link telegram"
-                        aria-label="Telegram">
-                        <i class="fa-brands fa-telegram"></i>
+                <div class="hero-buttons">
+                    <a href="#products" class="btn btn-gold">
+                        Explore Products
                     </a>
 
-                    <a href="mailto:semagnmare@gmail.com"
-                        class="social-link email"
-                        aria-label="Email">
-                        <i class="fa-solid fa-envelope"></i>
-                    </a>
-
-                    <a href="#"
-                        class="social-link github"
-                        aria-label="GitHub">
-                        <i class="fa-brands fa-github"></i>
+                    <a href="/auth.html" class="btn btn-white">
+                        Get Started
                     </a>
                 </div>
             </div>
-        </div>
-    </div>
-</section>
 
-<section class="contact-section" id="contact">
-    <div class="contact-container">
-        <div class="section-heading">
-            <span>GET IN TOUCH</span>
-            <h2>Contact Us</h2>
-            <p>Have a question? We would be happy to hear from you.</p>
-        </div>
+            <div class="hero-card">
+                <div class="shopping-icon">🛍️</div>
+                <h2>Shop Smart. Shop Easy.</h2>
+                <p>Your online marketplace in Ethiopia.</p>
+            </div>
 
-        <div class="contact-grid">
-            <div class="contact-card">
-                <i class="fa-solid fa-envelope"></i>
-                <h3>Email</h3>
-                <a href="mailto:semagnmare@gmail.com">
-                    semagnmare@gmail.com
+        </div>
+    </section>
+
+    <!-- BENEFITS -->
+    <section class="benefits">
+        <div class="container benefit-grid">
+
+            <div class="benefit">
+                <div class="benefit-icon">🛒</div>
+                <h3>Easy Shopping</h3>
+                <p>Browse products and shop with convenience.</p>
+            </div>
+
+            <div class="benefit">
+                <div class="benefit-icon">🔒</div>
+                <h3>Customer Accounts</h3>
+                <p>Register and manage your shopping account.</p>
+            </div>
+
+            <div class="benefit">
+                <div class="benefit-icon">📦</div>
+                <h3>Order Management</h3>
+                <p>Access and manage your orders online.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="section products-section" id="products">
+        <div class="container">
+
+            <div class="section-heading">
+                <span>OUR MARKETPLACE</span>
+                <h2>Explore Our Products</h2>
+                <p>Discover available products on EthioMarket.</p>
+            </div>
+
+            <div class="product-search">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search products..."
+                    aria-label="Search products">
+
+                <button id="searchButton" type="button">
+                    Search
+                </button>
+            </div>
+
+            <div class="product-grid" id="productGrid">
+                <p class="loading-message">Loading products...</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section" id="about">
+        <div class="container about-content">
+
+            <div>
+                <span class="developer-label">ABOUT OUR PLATFORM</span>
+
+                <h2>About EthioMarket</h2>
+
+                <p>
+                    EthioMarket is an online shopping platform designed
+                    to make product discovery and online shopping easier
+                    for customers in Ethiopia.
+                </p>
+
+                <p>
+                    Our platform brings customers and products together
+                    through a convenient digital marketplace.
+                </p>
+
+                <a href="/auth.html" class="btn btn-gold">
+                    Join EthioMarket
                 </a>
             </div>
 
-            <div class="contact-card">
-                <i class="fa-brands fa-telegram"></i>
-                <h3>Telegram</h3>
-                <a href="https://t.me/comptem45"
+            <div class="about-highlight">
+                <h3>Our Mission</h3>
+
+                <p>
+                    To create a convenient and accessible online
+                    marketplace that connects customers with products
+                    through modern web technology.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- DEVELOPER SECTION -->
+    <section class="developer-section" id="developer">
+        <div class="container">
+
+            <div class="developer-content">
+
+                <img
+                    src="/images/sem.jpg"
+                    alt="Semagn Masre"
+                    class="developer-photo"
+                    onerror="this.style.display='none'">
+
+                <span class="developer-label">
+                    MEET THE DEVELOPER
+                </span>
+
+                <h2>About the Developer</h2>
+
+                <h3>Semagn Masre</h3>
+
+                <p>
+                    I am a Computer Science student at Debre Berhan
+                    University and the founder and developer of
+                    EthioMarket.
+                </p>
+
+                <p>
+                    I am passionate about web development, technology,
+                    and creating innovative digital solutions.
+                    My goal is to build reliable, user-friendly websites
+                    that solve real-world problems and improve online
+                    shopping experiences in Ethiopia.
+                </p>
+
+                <a
+                    href="https://github.com/semegnmasre0-ship-it/ethiomarket"
                     target="_blank"
-                    rel="noopener noreferrer">
-                    @comptem45
+                    rel="noopener noreferrer"
+                    class="developer-link">
+                    View My GitHub Project
                 </a>
+
             </div>
 
-            <div class="contact-card">
-                <i class="fa-solid fa-location-dot"></i>
-                <h3>Location</h3>
-                <p>Ethiopia</p>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section contact-section" id="contact">
+        <div class="container">
+
+            <div class="section-heading">
+                <span>GET IN TOUCH</span>
+                <h2>Contact Us</h2>
+                <p>Have a question? Connect with us.</p>
+            </div>
+
+            <div class="contact-grid">
+
+                <div class="contact-card">
+                    <div class="contact-icon">📧</div>
+                    <h3>Email</h3>
+                    <p>
+                        <a href="mailto:semagnmare@gmail.com">
+                            semagnmare@gmail.com
+                        </a>
+                    </p>
+                </div>
+
+                <div class="contact-card">
+                    <div class="contact-icon">✈️</div>
+                    <h3>Telegram</h3>
+                    <p>
+                        <a href="https://t.me/comptem45"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            @comptem45
+                        </a>
+                    </p>
+                </div>
+
+                <div class="contact-card">
+                    <div class="contact-icon">💻</div>
+                    <h3>GitHub</h3>
+                    <p>
+                        <a href="https://github.com/semegnmasre0-ship-it/ethiomarket"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            EthioMarket Project
+                        </a>
+                    </p>
+                </div>
+
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<footer>
-    <div class="footer-content">
-        <div>
-            <h3>EthioMarket</h3>
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+
+            <a href="#home" class="logo">
+                Ethio<span>Market</span>
+            </a>
+
+            <p>Your online marketplace in Ethiopia.</p>
+
+            <div class="footer-links">
+                <a href="#home">Home</a>
+                <a href="#products">Products</a>
+                <a href="#about">About</a>
+                <a href="#developer">Developer</a>
+                <a href="#contact">Contact</a>
+            </div>
+
             <p>
-                Discover products and enjoy a convenient
-                online shopping experience.
+                &copy; <span id="currentYear"></span>
+                EthioMarket. All rights reserved.
             </p>
+
+            <p>Developed by Semagn Masre</p>
+
         </div>
+    </footer>
 
-        <div>
-            <h3>Quick Links</h3>
-            <ul class="footer-links">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#products">Products</a></li>
-                <li><a href="#about">About Us</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-        </div>
+    <script>
+        // MOBILE NAVIGATION
+        const menuToggle = document.getElementById("menuToggle");
+        const navLinks = document.getElementById("navLinks");
 
-        <div>
-            <h3>My Account</h3>
-            <ul class="footer-links">
-                <li><a href="/auth.html">Login / Register</a></li>
-                <li><a href="/dashboard.html">Dashboard</a></li>
-                <li><a href="/cart.html">Shopping Cart</a></li>
-                <li><a href="/orders.html">My Orders</a></li>
-            </ul>
-        </div>
-    </div>
+        menuToggle.addEventListener("click", function () {
+            const isOpen = navLinks.classList.toggle("active");
 
-    <div class="copyright">
-        &copy; <span id="year"></span> EthioMarket.
-        All rights reserved.
-        <br>
-        Designed and developed with care.
-    </div>
-</footer>
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+            menuToggle.setAttribute(
+                "aria-label",
+                isOpen ? "Close navigation menu" : "Open navigation menu"
+            );
 
-<script>
-    // MOBILE MENU
-    const menuBtn = document.getElementById("menuBtn");
-    const navLinks = document.getElementById("navLinks");
-
-    menuBtn.addEventListener("click", () => {
-        navLinks.classList.toggle("active");
-    });
-
-    document.querySelectorAll(".nav-links a").forEach(link => {
-        link.addEventListener("click", () => {
-            navLinks.classList.remove("active");
+            menuToggle.textContent = isOpen ? "✕" : "☰";
         });
-    });
 
-    // CURRENT YEAR
-    document.getElementById("year").textContent =
-        new Date().getFullYear();
-
-    // PRODUCT ELEMENTS
-    const productsGrid = document.getElementById("productsGrid");
-    const searchInput = document.getElementById("searchInput");
-    const searchBtn = document.getElementById("searchBtn");
-
-    let allProducts = [];
-
-    // SAFE TEXT DISPLAY
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        })[char]);
-    }
-
-    // PRODUCT IMAGE
-    function getProductImage(product) {
-        const image = typeof product.image === "string"
-            ? product.image.trim()
-            : "";
-
-        if (image) {
-            return image;
-        }
-
-        return "/images/images.jpg";
-    }
-
-    // PRODUCT PRICE
-    function getProductPrice(product) {
-        const price = Number(product.price);
-
-        return Number.isFinite(price)
-            ? price.toLocaleString()
-            : "Contact us";
-    }
-
-    // RENDER PRODUCTS
-    function renderProducts(products) {
-        productsGrid.innerHTML = "";
-
-        if (!products || products.length === 0) {
-            productsGrid.innerHTML =
-                '<div class="message">No products found.</div>';
-            return;
-        }
-
-        products.forEach(product => {
-            const card = document.createElement("div");
-            card.className = "product-card";
-
-            const image = document.createElement("img");
-            image.src = getProductImage(product);
-            image.alt = product.name || "Product";
-            image.loading = "lazy";
-
-            image.onerror = () => {
-                if (image.src.endsWith("/images/images.jpg")) {
-                    image.style.display = "none";
-                    return;
-                }
-
-                image.src = "/images/images.jpg";
-            };
-
-            const info = document.createElement("div");
-            info.className = "product-info";
-
-            const name = document.createElement("h3");
-            name.textContent = product.name || "Unnamed product";
-
-            const description = document.createElement("p");
-            description.textContent =
-                (product.description || "Explore this product.").slice(0, 110);
-
-            const price = document.createElement("div");
-            price.className = "product-price";
-            price.textContent = "ETB " + getProductPrice(product);
-
-            const button = document.createElement("button");
-            button.type = "button";
-            button.textContent = "View Product";
-
-            button.addEventListener("click", () => {
-                if (product._id) {
-                    window.location.href =
-                        "/product-details.html?id=" +
-                        encodeURIComponent(product._id);
-                } else {
-                    alert("Product details are unavailable.");
-                }
+        document.querySelectorAll("#navLinks a").forEach(function (link) {
+            link.addEventListener("click", function () {
+                navLinks.classList.remove("active");
+                menuToggle.setAttribute("aria-expanded", "false");
+                menuToggle.setAttribute("aria-label", "Open navigation menu");
+                menuToggle.textContent = "☰";
             });
-
-            info.append(name, description, price, button);
-            card.append(image, info);
-
-            productsGrid.appendChild(card);
         });
-    }
 
-    // LOAD PRODUCTS FROM BACKEND
-    async function loadProducts() {
-        try {
-            productsGrid.innerHTML =
-                '<div class="message">Loading products...</div>';
+        // CURRENT YEAR
+        document.getElementById("currentYear").textContent =
+            new Date().getFullYear();
 
-            const response = await fetch("/api/products");
+        // PRODUCT ELEMENTS
+        const productGrid = document.getElementById("productGrid");
+        const searchInput = document.getElementById("searchInput");
+        const searchButton = document.getElementById("searchButton");
 
-            if (!response.ok) {
-                throw new Error("Could not load products.");
+        let allProducts = [];
+
+        // SAFE HTML TEXT
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, function (char) {
+                const entities = {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                };
+
+                return entities[char];
+            });
+        }
+
+        // LOAD PRODUCTS FROM BACKEND
+        async function loadProducts() {
+            productGrid.innerHTML =
+                '<p class="loading-message">Loading products...</p>';
+
+            try {
+                const response = await fetch("/api/products");
+
+                if (!response.ok) {
+                    throw new Error("Could not load products.");
+                }
+
+                const result = await response.json();
+
+                allProducts = Array.isArray(result)
+                    ? result
+                    : Array.isArray(result.products)
+                        ? result.products
+                        : Array.isArray(result.data)
+                            ? result.data
+                            : [];
+
+                displayProducts(allProducts);
+
+            } catch (error) {
+                console.error("Product loading error:", error);
+
+                productGrid.innerHTML =
+                    '<p class="empty-message">' +
+                    'Unable to load products right now. Please try again later.' +
+                    '</p>';
+            }
+        }
+
+        // DISPLAY PRODUCTS
+        function displayProducts(products) {
+            if (!products || products.length === 0) {
+                productGrid.innerHTML =
+                    '<p class="empty-message">No products found.</p>';
+                return;
             }
 
-            const result = await response.json();
+            productGrid.innerHTML = products.map(function (product) {
+                const id = product._id || product.id;
 
-            allProducts = Array.isArray(result)
-                ? result
-                : result.products || result.data || [];
+                const name = escapeHTML(product.name || "Product");
 
-            renderProducts(allProducts);
+                const description = escapeHTML(
+                    product.description || "Discover this product."
+                );
 
-        } catch (error) {
-            console.error("Product loading error:", error);
+                const price = Number(product.price || 0);
 
-            productsGrid.innerHTML =
-                '<div class="message">Unable to load products. Please try again later.</div>';
+                const image = product.image
+                    ? escapeHTML(product.image)
+                    : "/images/images.jpg";
+
+                const productUrl = id
+                    ? "/product-details.html?id=" + encodeURIComponent(id)
+                    : "#products";
+
+                return `
+                    <article class="product-card">
+
+                        <img
+                            src="${image}"
+                            alt="${name}"
+                            loading="lazy"
+                            onerror="this.onerror=null;this.src='/images/images.jpg';">
+
+                        <div class="product-info">
+
+                            <h3>${name}</h3>
+
+                            <p class="product-description">
+                                ${description}
+                            </p>
+
+                            <div class="product-price">
+                                ${price.toLocaleString("en-US")} ETB
+                            </div>
+
+                            <a href="${productUrl}" class="product-button">
+                                View Product
+                            </a>
+
+                        </div>
+                    </article>
+                `;
+            }).join("");
         }
-    }
 
-    // PRODUCT SEARCH
-    function searchProducts() {
-        const query = searchInput.value.trim().toLowerCase();
+        // SEARCH PRODUCTS
+        function searchProducts() {
+            const searchTerm = searchInput.value.trim().toLowerCase();
 
-        const filtered = allProducts.filter(product => {
-            const name = (product.name || "").toLowerCase();
-            const description =
-                (product.description || "").toLowerCase();
+            const filteredProducts = allProducts.filter(function (product) {
+                const name = String(product.name || "").toLowerCase();
+                const description = String(
+                    product.description || ""
+                ).toLowerCase();
+                const category = String(
+                    product.category || ""
+                ).toLowerCase();
 
-            const category = (product.category || "").toLowerCase();
+                return (
+                    name.includes(searchTerm) ||
+                    description.includes(searchTerm) ||
+                    category.includes(searchTerm)
+                );
+            });
 
-            return name.includes(query) ||
-                description.includes(query) ||
-                category.includes(query);
+            displayProducts(filteredProducts);
+        }
+
+        searchButton.addEventListener("click", searchProducts);
+
+        searchInput.addEventListener("input", searchProducts);
+
+        searchInput.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                searchProducts();
+            }
         });
 
-        renderProducts(filtered);
-    }
-
-    searchBtn.addEventListener("click", searchProducts);
-    searchInput.addEventListener("input", searchProducts);
-
-    // START
-    loadProducts();
-</script>
+        // START
+        loadProducts();
+    </script>
 
 </body>
 </html>
-```
